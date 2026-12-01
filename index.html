@@ -54,6 +54,7 @@ a{color:var(--pri)}
 <script>window.API_URL="https://script.google.com/macros/s/AKfycbxvv5isTYQ6ZauBUFJryXOaJUDBZdk6J9GxyIrWMY2JgFwc1xRxcTW7M_S5DCZJy_mN/exec";window.AUTO_PIN="123456";</script><script>(function () {
   const EN = {
     'Sistem Rekod Buku': 'Book Records System', '↻ Muat semula': '↻ Refresh', 'Muat semula': 'Refresh', 'Memuatkan data…': 'Loading data…', 'Memuatkan…': 'Loading…',
+    'Tetapkan buku ikut subjek': 'Set books by subject', 'Subjek': 'Subject', 'Ada (ikut tahap)': 'Yes (by level)', 'Tahun 1 & 2': 'Year 1 & 2', 'Sama seperti kiri': 'Same as left', 'Guna pada kelas': 'Apply to classes', 'Jenis buku laporan': 'Report book type', 'Import senarai kelas & cikgu (fail Lessons)': 'Import classes & teachers (Lessons file)',
     'Ringkasan': 'Summary', 'Agihan': 'Distribution', 'Cikgu': 'Teachers', 'WhatsApp': 'WhatsApp', 'Stok': 'Stock', 'Pelajar': 'Students', 'Rekod': 'Records', 'Tetapan': 'Settings',
     'Masukkan PIN': 'Enter PIN', 'Masuk': 'Enter',
     'Mula di sini': 'Start here', 'Pelajar aktif': 'Active students', 'Buku sudah diagih': 'Books distributed', 'Buku belum diagih': 'Books not yet distributed', 'Buku stok rendah / kurang': 'Books low / short on stock',
@@ -349,6 +350,19 @@ a{color:var(--pri)}
     if (/ mengira /.test(n)) return 'Latihan Mengira';
     return 'Latihan ' + cc.name;
   }
+  // Kumpulan subjek bagi sesuatu kelas (untuk tetapan buku ikut subjek)
+  const STD_SUBJ = [['bm','Bahasa Melayu'],['english','English'],['matematik','Matematik'],['sains','Sains'],['sejarah','Sejarah'],['membaca','Kelas Membaca'],['reading','Reading'],['menulis','Asas Menulis'],['mengira','Mengira'],['jawi','Asas Jawi'],['upkk-ibadah','UPKK Ibadah'],['upkk-akidah','UPKK Akidah'],['upkk-sirah','UPKK Sirah'],['upkk-bahasa arab','UPKK Bahasa Arab']];
+  function subjGroup(name) {
+    const cc = canonClass(name); const n = ' ' + norm(name) + ' ';
+    if (cc.subj) { const k = cc.subj === 'bahasa melayu' ? 'bm' : cc.subj; const st = STD_SUBJ.find(x => x[0] === k); return { key: k, label: st ? st[1] : cc.subjName, years: true }; }
+    if (/ (membaca|baca) /.test(n)) return { key: 'membaca', label: 'Kelas Membaca' };
+    if (/ reading /.test(n)) return { key: 'reading', label: 'Reading' };
+    if (/ menulis /.test(n)) return { key: 'menulis', label: 'Asas Menulis' };
+    if (/ mengira /.test(n)) return { key: 'mengira', label: 'Mengira' };
+    if (/ jawi /.test(n)) return { key: 'jawi', label: 'Asas Jawi' };
+    const u = n.match(/ upkk (.+?) $/); if (u) return { key: 'upkk-' + u[1], label: 'UPKK ' + u[1].replace(/\b\w/g, c => c.toUpperCase()) };
+    return { key: 'lain', label: 'Lain-lain' };
+  }
   function guessClass(name) {
     const cc = canonClass(name); const n = ' ' + norm(name) + ' ';
     const lat = latihanNameFor(name, cc);
@@ -511,7 +525,7 @@ a{color:var(--pri)}
     return { group: i >= 0 ? defs[i][1] : 'Lain-lain', subject: cc.name, order: 100 + (i >= 0 ? i : 99), sub: 9 };
   }
 
-  const L = { parseDate, parseWhatsApp, matchStudents, decide, classHints, matchClasses, detectRoles, nameTokens, classGroup, canonClass, norm, normId, hash, docId, detectDelimiter, parseDelimited, guessColumns, splitClasses, groupRows, planImport, issueKey, requirements, computeStock, guessClass, latihanNameFor };
+  const L = { parseDate, parseWhatsApp, matchStudents, decide, classHints, matchClasses, detectRoles, nameTokens, classGroup, canonClass, norm, normId, hash, docId, detectDelimiter, parseDelimited, guessColumns, splitClasses, groupRows, planImport, issueKey, requirements, computeStock, guessClass, latihanNameFor, subjGroup, STD_SUBJ };
   if (typeof module !== 'undefined' && module.exports) module.exports = L; else root.Logic = L;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>(function () {
@@ -860,6 +874,20 @@ a{color:var(--pri)}
     toast(r.n + ' cikgu ditambah' + (r.skip ? '; ' + r.skip + ' dilangkau (sudah ada)' : ''));
   }
 
+  async function readLessonsFile(f) {
+    let rows;
+    try { if (/\.csv$/i.test(f.name)) rows = L.parseDelimited(await f.text()); else { await loadXLSX(); const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }); } }
+    catch (e) { toast('Fail tidak dapat dibaca.'); return; }
+    const h = (rows[0] || []).map(x => L.norm(x)); const ci = h.indexOf('lesson name'), ti = h.findIndex(x => /^teacher/.test(x));
+    if (ci < 0) { toast('Lajur "Lesson Name" tidak dijumpai. Guna fail Lessons dari AOne Schools.'); return; }
+    let nc = 0;
+    rows.slice(1).forEach(r => { const name = String(r[ci] || '').trim(); if (!name) return; const cc = L.canonClass(name); if (S.cfg.classes.some(c => c.key === cc.key)) return; const bk = booksForClass(cc.name); S.cfg.classes.push({ id: 'c' + uid(), key: cc.key, name: cc.name, exercise: bk.ex, notebook: bk.nb, laporan: bk.lp, guessed: bk.guessed }); nc++; });
+    await saveCfg();
+    let nt = 0;
+    if (ti >= 0) { const names = []; rows.slice(1).forEach(r => String(r[ti] || '').split(',').forEach(x => { x = x.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim(); if (x && !/^admin\b/i.test(x)) names.push(x); })); nt = (await addTeachers(names)).n; }
+    render(); toast(`${nc} kelas baru ditambah, ${nt} cikgu baru ditambah.`);
+  }
+
   // ---------- Stok ----------
   function vStok(D) {
     const all = S.f.stokall; const rows = D.stock.rows.filter(r => (all || r.used) && (!S.f.stl || r.book.level === S.f.stl));
@@ -995,17 +1023,39 @@ a{color:var(--pri)}
       } else loadImp({ Fail: L.parseDelimited(await f.text()) }, f.name);
     } catch (e) { toast('Gagal baca fail: ' + e.message + '. Cuba simpan sebagai .csv.'); }
   }
+  // ---------- Tetapan buku ikut subjek ----------
+  const subjRule = g => {
+    const R = S.cfg.rules; const sv = R.subj && R.subj[g.key]; if (sv) return sv;
+    const k = g.key;
+    return { latihan: 'auto', tulis: k === 'matematik' ? R.petak : (k === 'membaca' || k === 'reading') ? 'none' : k === 'mengira' ? R.petakBesar : R.garis, tulisKecil: k === 'matematik' ? R.petakBesar : '', laporan: k === 'membaca' };
+  };
+  const setSubjRule = (key, patch) => { const R = S.cfg.rules; R.subj = R.subj || {}; const g = L.STD_SUBJ.find(x => x[0] === key) ? { key } : { key }; R.subj[key] = Object.assign({}, subjRule(g), patch); };
+  function booksForClass(name) {
+    const g = L.subjGroup(name); const cc = L.canonClass(name); const r = subjRule(g); const R = S.cfg.rules;
+    let ex = 'none';
+    if (r.latihan !== 'none') {
+      const ln = L.latihanNameFor(name, cc); let b = S.cfg.books.find(x => x.kind === 'latihan' && L.norm(x.name) === L.norm(ln));
+      if (!b) { b = { id: 'b' + uid(), name: ln, kind: 'latihan', min: 10 }; S.cfg.books.push(b); } ex = b.id;
+    }
+    const small = cc.levelType === 'Tahun' && cc.levelNum <= 2;
+    const nb = (small && r.tulisKecil) ? r.tulisKecil : (r.tulis || null);
+    const lp = r.laporan ? (R.laporan || null) : null;
+    const saved = !!(R.subj && R.subj[g.key]);
+    return { ex, nb, lp, guessed: !saved && (g.key === 'lain' || !!L.guessClass(name).guessed) };
+  }
+  async function applySubj(key) {
+    let n = 0;
+    S.cfg.classes.forEach(c => { if (L.subjGroup(c.name).key !== key) return; const b = booksForClass(c.name); c.exercise = b.ex; c.notebook = b.nb; c.laporan = b.lp; c.guessed = false; n++; });
+    await saveCfg(); toast(n ? `Dikemas kini ${n} kelas.` : 'Tiada kelas dalam subjek ini lagi. Tetapan akan digunakan bila kelas dibina.'); render();
+  }
+
   async function doImport() {
     if (S.busy) return; const c = impCompute(); if (!c.g) return; const p = c.plan; S.busy = true; render();
     try {
       // kelas baru + buku ikut tekaan
       p.newClasses.forEach(nc => {
-        const g = L.guessClass(nc.name); const R = S.cfg.rules;
-        let ex = null, nb = null;
-        if (g.latihan && g.latihanName) { let b = S.cfg.books.find(x => x.kind === 'latihan' && L.norm(x.name) === L.norm(g.latihanName)); if (!b) { b = { id: 'b' + uid(), name: g.latihanName, kind: 'latihan', min: 10 }; S.cfg.books.push(b); } ex = b.id; }
-        if (g.tulis) nb = g.tulis === 'none' ? 'none' : R[g.tulis] || null;
-        const lp = g.laporan ? (R.laporan || null) : null;
-        S.cfg.classes.push({ id: 'c' + uid(), key: nc.key, name: nc.name, exercise: ex, notebook: nb, laporan: lp, guessed: !!(g.guessed || (!g.latihan && !g.tulis)) || g.tulis === null });
+        const b = booksForClass(nc.name);
+        S.cfg.classes.push({ id: 'c' + uid(), key: nc.key, name: nc.name, exercise: b.ex, notebook: b.nb, laporan: b.lp, guessed: b.guessed });
       });
       if (p.newClasses.length) await saveCfg();
       const writes = [];
@@ -1033,8 +1083,19 @@ a{color:var(--pri)}
     const R = S.cfg.rules; const q = L.norm(S.f.tcq || ''); const only = S.f.tconly;
     const usedBooks = new Set(); S.cfg.classes.forEach(c => { usedBooks.add(c.exercise); usedBooks.add(c.notebook); });
     const stuInClass = c => S.students.some(s => (s.classes || []).some(x => L.canonClass(x).key === c.key));
-    let h = `<div class="card"><h2>Peraturan buku tulis automatik</h2><p class="mut small" style="margin-top:0">Digunakan semasa kelas baru dibina dari import: subjek BM / English / Sains / Sejarah = garis; Matematik = petak (Tahun 1 &amp; 2 petak besar).</p>
-      <div class="row"><label>Garis <select data-act="rule" data-r="garis">${bookOpts('tulis', R.garis)}</select></label><label>Petak <select data-act="rule" data-r="petak">${bookOpts('tulis', R.petak)}</select></label><label>Petak besar <select data-act="rule" data-r="petakBesar">${bookOpts('tulis', R.petakBesar)}</select></label><label>Buku laporan (Membaca) <select data-act="rule" data-r="laporan">${bookOpts('laporan', R.laporan)}</select></label></div></div>`;
+    let h = '';
+    const subs = new Map(L.STD_SUBJ.map(x => [x[0], { key: x[0], label: x[1], years: ['bm', 'english', 'matematik', 'sains', 'sejarah'].includes(x[0]) }]));
+    S.cfg.classes.forEach(c => { const g = L.subjGroup(c.name); if (!subs.has(g.key)) subs.set(g.key, g); });
+    const nbo = (v, blank) => `${blank ? `<option value="" ${!v ? 'selected' : ''}>${blank}</option>` : ''}<option value="none" ${v === 'none' ? 'selected' : ''}>Tiada buku tulis</option>${bookOpts('tulis', v)}`;
+    h = `<div class="card"><h2>Tetapkan buku ikut subjek</h2><p class="mut small" style="margin-top:0">Pilih buku apa yang pelajar dapat bagi setiap subjek. Buku latihan dipilih ikut tahap (cth. Latihan Matematik Tahun 4). Selepas ubah, tekan <b>Guna pada kelas</b> untuk kemas kini kelas sedia ada. Kelas baru dari import ikut tetapan ini. Pengecualian satu kelas boleh diubah di jadual Kelas &amp; buku di bawah.</p>
+      <div class="scroll"><table><tr><th>Subjek</th><th>Buku latihan</th><th>Buku tulis</th><th>Tahun 1 &amp; 2</th><th>Buku laporan</th><th></th></tr>${[...subs.values()].map(g => { const r = subjRule(g); const k = esc(g.key); const n = S.cfg.classes.filter(c => L.subjGroup(c.name).key === g.key).length;
+      return `<tr><td><b>${esc(g.label)}</b><div class="small mut">${n} kelas</div></td>
+      <td><select data-act="sr" data-k="${k}" data-f="latihan"><option value="auto" ${r.latihan !== 'none' ? 'selected' : ''}>Ada (ikut tahap)</option><option value="none" ${r.latihan === 'none' ? 'selected' : ''}>Tiada</option></select></td>
+      <td><select data-act="sr" data-k="${k}" data-f="tulis">${nbo(r.tulis)}</select></td>
+      <td>${g.years ? `<select data-act="sr" data-k="${k}" data-f="tulisKecil">${nbo(r.tulisKecil, 'Sama seperti kiri')}</select>` : '<span class="mut small">—</span>'}</td>
+      <td><select data-act="sr" data-k="${k}" data-f="laporan"><option value="" ${!r.laporan ? 'selected' : ''}>Tiada</option><option value="1" ${r.laporan ? 'selected' : ''}>Ada</option></select></td>
+      <td><button class="sm pri" data-act="srapply" data-k="${k}">Guna pada kelas</button></td></tr>`; }).join('')}</table></div>
+      <div class="row" style="margin-top:10px"><label class="btnlike" style="cursor:pointer">Import senarai kelas &amp; cikgu (fail Lessons)<input type="file" id="lsnfile" accept=".xlsx,.xls,.csv" style="display:none"></label><label>Jenis buku laporan <select data-act="rule" data-r="laporan">${bookOpts('laporan', R.laporan)}</select></label></div></div>`;
     h += `<div class="card"><h2>Kelas &amp; buku</h2><div class="row"><input id="tcq" placeholder="Cari kelas…" value="${esc(S.f.tcq || '')}"><label class="chk"><input type="checkbox" id="tconly" ${only ? 'checked' : ''}> Hanya yang perlu disemak / belum lengkap</label></div>`;
     const cls = S.cfg.classes.filter(c => (!q || L.norm(c.name).includes(q)) && (!only || c.guessed || !c.exercise || !c.notebook)).sort((a, b) => a.name.localeCompare(b.name));
     if (!cls.length) h += '<p class="mut">Tiada kelas. Kelas dibina automatik bila import pelajar.</p>';
@@ -1201,13 +1262,15 @@ a{color:var(--pri)}
     else if (a === 'undoyes') { closeModal(); await delIssue(id); render(); toast('Agihan dibatalkan'); }
     else if (a === 'copylog') { const q = L.norm(S.f.rq || ''); const rows = S.issues.filter(i => !q || L.norm(i.studentName + ' ' + i.className + ' ' + i.bookName).includes(q)).sort((a, b) => (a.date || '').localeCompare(b.date || '')); copyText(['Tarikh\tPelajar\tKelas\tBuku\tDiberi oleh'].concat(rows.map(i => [fmt(i.date), i.studentName, i.className, i.bookName, i.by || ''].join('\t'))).join('\n')); }
     else if (a === 'copybuy') { const D = derive(); copyText(['Buku\tBaki\tBelum agih\tKurang\tCadangan beli'].concat(D.stock.rows.filter(r => r.used && r.suggest > 0).map(r => [r.book.name, r.balance, r.demand, r.shortage, r.suggest].join('\t'))).join('\n')); }
-    else if (a === 'addclass') { const v = $('#newclass').value.trim(); if (!v) return; const cc = L.canonClass(v); if (S.cfg.classes.some(c => c.key === cc.key)) { toast('Kelas itu sudah ada.'); return; } S.cfg.classes.push({ id: 'c' + uid(), key: cc.key, name: cc.name, exercise: null, notebook: null }); await saveCfg(); render(); }
+    else if (a === 'addclass') { const v = $('#newclass').value.trim(); if (!v) return; const cc = L.canonClass(v); if (S.cfg.classes.some(c => c.key === cc.key)) { toast('Kelas itu sudah ada.'); return; } const bk = booksForClass(cc.name); S.cfg.classes.push({ id: 'c' + uid(), key: cc.key, name: cc.name, exercise: bk.ex, notebook: bk.nb, laporan: bk.lp, guessed: bk.guessed }); await saveCfg(); render(); }
+    else if (a === 'srapply') { await applySubj(t.dataset.k); }
     else if (a === 'delclass') { S.cfg.classes = S.cfg.classes.filter(c => c.id !== id); await saveCfg(); render(); }
     else if (a === 'bimgdel') { delete S.img[id]; await write(() => Store.remove('config', 'img-' + id)); render(); }
     else if (a === 'delbook') { S.cfg.books = S.cfg.books.filter(b => b.id !== id); await saveCfg(); render(); }
   });
   document.addEventListener('change', async e => {
     const t = e.target; const a = t.dataset && t.dataset.act; const id = t.dataset && t.dataset.id;
+    if (t.id === 'lsnfile') { if (t.files[0]) readLessonsFile(t.files[0]); return; }
     if (t.id === 'tchfile') { if (t.files[0]) readTeacherFile(t.files[0]); return; }
     if (t.id === 'cgt') { S.f.cgt = t.value; return; } if (t.id === 'cgb') { S.f.cgb = t.value; return; } if (t.id === 'cgd') { S.f.cgd = t.value; return; } if (t.id === 'cgq') { S.f.cgq = t.value; return; }
     if (t.id === 'impfile') { if (t.files[0]) readFile(t.files[0]); return; }
@@ -1234,6 +1297,7 @@ a{color:var(--pri)}
     }
     if (a === 'wadate') { S.wa.rows[+t.dataset.i].date = t.value; return; }
     if (a === 'waby') { S.wa.rows[+t.dataset.i].by = t.value; return; }
+    if (a === 'sr') { setSubjRule(t.dataset.k, { [t.dataset.f]: t.dataset.f === 'laporan' ? t.value === '1' : t.value }); await saveCfg(); render(); return; }
     if (a === 'rule') { S.cfg.rules[t.dataset.r] = t.value; await saveCfg(); }
     else if (a === 'cname') { const c = S.cfg.classes.find(x => x.id === id); if (c && t.value.trim()) { c.name = t.value.trim(); await saveCfg(); } }
     else if (a === 'cex') { const c = S.cfg.classes.find(x => x.id === id); if (c) { c.exercise = t.value || null; c.guessed = false; await saveCfg(); render(); } }
