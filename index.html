@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem Rekod Buku</title><meta name="robots" content="noindex"><style>:root{--bg:#f4f7fb;--card:#fff;--ink:#2a3547;--mut:#5a6a85;--line:#e5eaef;--pri:#4a73e8;--pri2:#ecf2ff;--ok:#0b8f77;--okbg:#e6fffa;--warn:#a96a00;--warnbg:#fef5e5;--bad:#c4452a;--badbg:#fbf2ef;--sh:0 9px 17.5px rgba(37,50,80,.06);--side:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#11141a;--card:#1b2029;--ink:#e6e9ef;--mut:#9aa6ba;--line:#2a3140;--pri:#7c9bff;--pri2:#222c47;--ok:#4fe0c0;--okbg:#12332d;--warn:#f0c15a;--warnbg:#3a3014;--bad:#ff9a80;--badbg:#3d1f19;--sh:none;--side:#1b2029}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:flex;min-height:100vh}
+aside{width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:20px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px}.brand .lg{width:38px;height:38px;border-radius:11px;background:var(--pri);color:#fff;display:grid;place-items:center}
+.brand b{display:block;font-size:17px;line-height:1.15}.brand small{color:var(--mut);font-size:12px}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);padding:10px 14px;font:inherit;font-weight:500;cursor:pointer;border-radius:10px;text-align:left}
+nav button svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:var(--pri2)}nav button.on{background:var(--pri);color:#fff;font-weight:600}
+.content{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 24px 0;max-width:1180px;margin:auto}
+h1{font-size:22px;margin:0;font-weight:700}
+main{max-width:1180px;margin:auto;padding:16px 24px 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:700}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--sh);display:flex;gap:14px;align-items:center}
+.stat i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}.stat i svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat b{display:block;font-size:26px;line-height:1.1}.stat span{color:var(--mut);font-size:13px}
+.s1 i{background:var(--pri2);color:var(--pri)}.s2 i{background:var(--okbg);color:var(--ok)}.s3 i{background:var(--warnbg);color:var(--warn)}.s4 i{background:var(--badbg);color:var(--bad)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+button,.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--pri);color:var(--pri)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.pri:hover{filter:brightness(1.07);color:#fff}button.sm{padding:4px 10px;font-size:13px}button.red{color:var(--bad)}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri2);border-color:var(--pri)}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:var(--pri)}textarea{width:100%;min-height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.grow{flex:1;min-width:140px}.mut{color:var(--mut)}.small{font-size:13px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+.banner{padding:12px 14px;border-radius:12px;margin-bottom:14px;background:var(--warnbg);color:var(--warn)}
+.bar{position:sticky;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgba(37,50,80,.14)}
+.chk{display:flex;gap:6px;align-items:center;cursor:pointer}.done{color:var(--ok);font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a3547;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;max-width:90vw;display:none}
+#modal{position:fixed;inset:0;background:rgba(20,28,45,.5);display:none;align-items:center;justify-content:center;z-index:40;padding:14px}
+#modal>div{background:var(--card);border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border-radius:99px;padding:6px 14px}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}.chip .cnt{opacity:.75;font-size:12px;margin-left:2px}.chip.zero:not(.on){opacity:.55}
+.tpl{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;margin:8px 0;font:14px/1.5 ui-monospace,Menlo,monospace}
+a{color:var(--pri)}
+@media(max-width:860px){
+ aside{position:fixed;inset:auto 0 0 0;width:auto;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:30;box-shadow:0 -6px 18px rgba(37,50,80,.08)}
+ .brand{display:none}nav{flex-direction:row;overflow-x:auto;width:100%;gap:2px;scrollbar-width:none;justify-content:space-between}
+ nav button{flex-direction:column;gap:2px;padding:6px 10px;font-size:10.5px;min-width:0;flex:1;align-items:center;text-align:center;white-space:nowrap}
+ .top{padding:14px 14px 0}main{padding:12px 14px 96px}h1{font-size:19px}.bar{bottom:78px}#toast{bottom:90px}
+}
+.tr{display:flex;gap:8px;align-items:center}.lang{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}.lang button{border:0;border-radius:0;padding:4px 11px;font-size:13px;font-weight:600;color:var(--mut)}.lang button.on{background:var(--pri);color:#fff}.lang button:hover{color:var(--pri)}.lang button.on:hover{color:#fff}
+</style></head>
+<body><div class="app"><aside><div class="brand"><div class="lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></div><div><b>Rekod Buku</b><small>Pusat Tuisyen Kota Ilmu</small></div></div><nav id="tabs"></nav></aside><div class="content"><div class="top"><h1 id="ptitle">Sistem Rekod Buku</h1><div class="tr"><span class="lang"><button data-act="lang" data-v="ms">BM</button><button data-act="lang" data-v="en">EN</button></span><button class="sm" data-act="refresh" id="refbtn">↻ Muat semula</button></div></div><main id="view"><p>Memuatkan…</p></main></div></div>
+<div id="toast"></div><div id="modal"></div>
+<script>window.API_URL="https://script.google.com/macros/s/AKfycbxvv5isTYQ6ZauBUFJryXOaJUDBZdk6J9GxyIrWMY2JgFwc1xRxcTW7M_S5DCZJy_mN/exec";window.AUTO_PIN="123456";</script><script>(function () {
+  const EN = {
+    'Sistem Rekod Buku': 'Book Records System', '↻ Muat semula': '↻ Refresh', 'Muat semula': 'Refresh', 'Memuatkan data…': 'Loading data…', 'Memuatkan…': 'Loading…',
+    'Ringkasan': 'Summary', 'Agihan': 'Distribution', 'Cikgu': 'Teachers', 'WhatsApp': 'WhatsApp', 'Stok': 'Stock', 'Pelajar': 'Students', 'Rekod': 'Records', 'Tetapan': 'Settings',
+    'Masukkan PIN': 'Enter PIN', 'Masuk': 'Enter',
+    'Mula di sini': 'Start here', 'Pelajar aktif': 'Active students', 'Buku sudah diagih': 'Books distributed', 'Buku belum diagih': 'Books not yet distributed', 'Buku stok rendah / kurang': 'Books low / short on stock',
+    ': import senarai pelajar (fail eksport .xlsx/.csv). Kelas dan tekaan buku akan dibina automatik.': ': import the student list (.xlsx/.csv export). Classes and book suggestions are built automatically.',
+    ': semak buku latihan & buku tulis bagi setiap kelas.': ': check the exercise book and notebook for each class.',
+    ': semak buku latihan &amp; buku tulis bagi setiap kelas.': ': check the exercise book and notebook for each class.',
+    ': masukkan bilangan stok awal setiap buku.': ': enter the opening stock for each book.',
+    ': rekod buku yang diberi kepada pelajar.': ': record books given to students.',
+    'Senarai perlu dibeli': 'Purchase list', 'Salin senarai beli': 'Copy purchase list', 'Tiada. Semua stok mencukupi buat masa ini.': 'None. All stock is sufficient for now.',
+    'Stok tinggal sikit': 'Low stock', 'Buku': 'Book', 'Baki': 'Balance', 'Belum agih': 'Not yet given', 'Kurang': 'Short', 'Cadangan beli': 'Suggested purchase', 'Status': 'Status', 'Minimum': 'Minimum',
+    'Rendah': 'Low', 'Habis': 'Out', 'OK': 'OK',
+    'Latihan': 'Exercise', 'Tulis': 'Notebook', 'Laporan': 'Report',
+    'Tarikh agihan': 'Distribution date', 'Diberi oleh (nama tutor, pilihan)': 'Given by (tutor name, optional)', 'Diberi oleh (pilihan)': 'Given by (optional)', 'Diberi oleh': 'Given by',
+    'Atau cari nama pelajar (semua kelas)…': 'Or search student name (all classes)…', 'Sembunyi yang dah dapat semua': 'Hide those who have everything',
+    '1. Pilih kelas': '1. Choose class', '2. Pilih subjek': '2. Choose subject', '(nombor = buku belum diagih)': '(number = books not yet given)', 'Semua kelas': 'All classes',
+    'Pilih kelas di atas untuk papar senarai pelajar.': 'Choose a class above to show the student list.', 'Semua pelajar di sini sudah dapat buku, atau tiada pelajar.': 'Everyone here already has their books, or there are no students.',
+    'Belum ada pelajar. Import dulu di tab Pelajar.': 'No students yet. Import them first in the Students tab.',
+    'Buku latihan': 'Exercise book', 'Buku tulis': 'Notebook', 'Buku laporan': 'Report book', 'Buku laporan (Membaca)': 'Report book (Reading)', 'Kelas': 'Class',
+    'item dipilih': 'items selected', 'Pilih semua dalam senarai': 'Select all in list', 'Kosongkan': 'Clear', 'Rekod agihan': 'Record distribution',
+    'Menunjukkan 300 pertama. Guna carian.': 'Showing the first 300. Use search.', 'Menunjukkan 300 terkini.': 'Showing the latest 300.',
+    'Beri buku kepada cikgu': 'Give books to a teacher', 'Belum ada senarai cikgu. Tambah atau import nama cikgu di bawah dahulu.': 'No teacher list yet. Add or import teacher names below first.',
+    '— pilih cikgu —': '— choose teacher —', '— pilih buku —': '— choose book —', 'Bilangan': 'Quantity', 'Bil.': 'Qty', 'Nama cikgu': 'Teacher name', 'Tambah': 'Add',
+    'Tampal senarai nama': 'Paste a list of names', 'Satu nama setiap baris': 'One name per line', 'Tambah semua': 'Add all', 'Buku diterima': 'Books received', 'Nyahaktif': 'Deactivate', 'Aktifkan': 'Activate',
+    'Rekod terkini kepada cikgu': 'Latest records for teachers', 'Tiada rekod lagi.': 'No records yet.', 'Tiada rekod.': 'No records.',
+    'Tampal mesej WhatsApp': 'Paste WhatsApp messages', 'Tampal satu atau banyak mesej tutor di sini (boleh terus salin daripada WhatsApp)…': 'Paste one or more tutor messages here (copy straight from WhatsApp)…',
+    'Baca mesej': 'Read messages', 'Templat untuk tutor': 'Template for tutors', 'Salin templat': 'Copy template', 'Contoh mesej yang boleh dibaca sistem': 'Example message the system can read', 'Salin teks ini': 'Copy this text',
+    'Hantar templat ini kepada tutor. Tutor salin, isi dan hantar kepada admin melalui WhatsApp. Beberapa nama boleh ditulis sekali (asing dengan koma atau baris baru). Nama pendek pun boleh.': 'Send this template to tutors. The tutor copies it, fills it in and sends it to the admin on WhatsApp. Several names can go in one message (separated by commas or new lines). Short names are fine.',
+    'Nama dipadan': 'Name matched', 'Pilih nama': 'Choose name', '— pilih nama penuh —': '— choose full name —', 'atau cari nama penuh…': 'or search the full name…', 'Tekaan, sila semak': 'A guess, please check',
+    'Rekod semua yang ditandakan': 'Record all ticked', 'buku akan direkod': 'books will be recorded', 'Tiada buku tulis': 'No notebook', 'tak perlu': 'not needed', '· simpan di pusat': '· kept at the centre',
+    'Tiada rekod dapat dikesan. Pastikan mesej ada baris “Nama pelajar:” dan “Kelas:”.': 'No records detected. Make sure the message has “Nama pelajar:” and “Kelas:” lines.',
+    'Tampal mesej dahulu.': 'Paste a message first.', 'Hanya yang perlu disemak / belum lengkap': 'Only those needing review / incomplete',
+    'Stok buku': 'Book stock', 'Tunjuk semua buku': 'Show all books', '+ Tambah buku': '+ Add book', '+ Stok': '+ Stock', 'Sejarah': 'History', 'Jenis': 'Type', 'Stok masuk': 'Stock in', 'Diagih': 'Given out',
+    'Belum ada buku digunakan. Import pelajar dahulu atau tetapkan buku di Tetapan.': 'No books in use yet. Import students first or set the books in Settings.',
+    'Baki = stok masuk − diagih. Kurang = belum agih − baki. Cadangan beli = kurang + stok minimum (ditetapkan di Tetapan).': 'Balance = stock in − given out. Short = not yet given − balance. Suggested purchase = short + minimum stock (set in Settings).',
+    'Tambah buku': 'Add book', 'Nama buku': 'Book name', 'Penerbit': 'Publisher', 'Gambar': 'Image', 'Gambar buku': 'Book image', 'Pilih': 'Choose', 'Tukar': 'Change', 'Buang': 'Remove', 'Padam': 'Delete', 'Batal': 'Cancel', 'Simpan': 'Save', 'Tutup': 'Close',
+    'Bilangan direkod sebagai stok awal.': 'The quantity is recorded as opening stock.', 'Pilihan. Boleh tambah kemudian di Tetapan.': 'Optional. You can add it later in Settings.',
+    'Atau tambah banyak sekali gus': 'Or add many at once', 'Satu buku setiap baris:': 'One book per line:', 'Nama buku | Penerbit | Bilangan': 'Book name | Publisher | Quantity', '. Boleh tampal terus dari Excel. Jenis ikut pilihan di atas.': '. You can paste straight from Excel. The type follows the choice above.',
+    'Tambah stok': 'Add stock', 'Tarikh': 'Date', 'Catatan': 'Note', 'Guna nombor negatif untuk pelarasan (rosak/hilang).': 'Use a negative number for adjustments (damaged/lost).', 'Stok awal': 'Opening stock', 'Pembelian': 'Purchase',
+    'Import senarai pelajar': 'Import student list', 'Tampal data': 'Paste data', 'Baca data': 'Read data', 'Tampal jadual (termasuk baris tajuk) di sini': 'Paste the table (including the header row) here',
+    'Muat naik fail eksport (.xlsx / .csv) atau tampal data. Boleh diimport berkali-kali: pelajar yang sudah ada tidak akan diduplikasi, rekod agihan kekal, hanya pelajar baru dan kelas baru ditambah.': 'Upload the export file (.xlsx / .csv) or paste data. You can import repeatedly: existing students are not duplicated, distribution records are kept, and only new students and classes are added.',
+    'Nama': 'Name', 'Pilih lajur Nama pelajar.': 'Choose the student name column.', 'Kelas dipisahkan dengan': 'Classes separated by', 'koma ( , )': 'comma ( , )', 'titik koma / baris baru': 'semicolon / new line', 'satu kelas sahaja': 'single class only',
+    'Gantikan senarai kelas pelajar dengan fail ini (buang kelas yang tiada dalam fail)': 'Replace students’ class lists with this file (remove classes not in the file)',
+    'Nyahaktifkan pelajar berstatus “inactive” dalam tab lain (jika ada)': 'Deactivate students marked “inactive” in another tab (if any)', 'Tab yang digunakan:': 'Tab used:', 'Tab': 'Tab',
+    'Kelas baru akan dibina:': 'New classes to be created:', '· Sudah ada, kelas/status dikemas kini:': '· Already exist, class/status updated:', '· Sudah ada, tiada perubahan:': '· Already exist, no changes:', 'Baru:': 'New:',
+    'Tiada data dijumpai dalam fail.': 'No data found in the file.', 'Termasuk tidak aktif': 'Include inactive', 'Cari nama…': 'Search name…', 'Tiada pelajar.': 'No students.', 'Tidak aktif': 'Inactive', 'tidak aktif': 'inactive', 'Pelajar ini tiada buku yang perlu diberi.': 'This student has no books to give.',
+    'Cari pelajar / kelas / buku…': 'Search student / class / book…', 'Salin (untuk Excel)': 'Copy (for Excel)', 'Batalkan agihan ini?': 'Cancel this distribution?', 'Buku akan dikira semula sebagai stok.': 'The book will be counted back as stock.', 'Ya, batalkan': 'Yes, cancel', 'Tidak': 'No',
+    'Peraturan buku tulis automatik': 'Automatic notebook rules', 'Digunakan semasa kelas baru dibina dari import: subjek BM / English / Sains / Sejarah = garis; Matematik = petak (Tahun 1 & 2 petak besar).': 'Used when new classes are built from an import: BM / English / Science / History = lined; Mathematics = grid (Year 1 & 2 large grid).',
+    'Digunakan semasa kelas baru dibina dari import: subjek BM / English / Sains / Sejarah = garis; Matematik = petak (Tahun 1 &amp; 2 petak besar).': 'Used when new classes are built from an import: BM / English / Science / History = lined; Mathematics = grid (Year 1 & 2 large grid).',
+    'Garis': 'Lined', 'Petak': 'Grid', 'Petak besar': 'Large grid', 'Kelas & buku': 'Classes & books', 'Kelas &amp; buku': 'Classes & books', 'Belum ada kelas.': 'No classes yet.', 'Tiada kelas. Kelas dibina automatik bila import pelajar.': 'No classes. Classes are built automatically when you import students.',
+    'Cari kelas…': 'Search class…', 'Tambah kelas': 'Add class', 'Tambah kelas secara manual': 'Add a class manually', 'Senarai buku': 'Book list', 'Stok minimum': 'Minimum stock', 'Penerbit ': 'Publisher ',
+    '— belum ditetapkan —': '— not set —', 'belum ditetapkan': 'not set', 'Tiada': 'None', '(tiada)': '(none)', 'Dipilih': 'Selected', 'Masuk ': 'Enter ',
+    'Kelas itu sudah ada.': 'That class already exists.', 'Disalin ke clipboard': 'Copied to clipboard', 'Data dimuat semula': 'Data refreshed', 'Fail kosong.': 'The file is empty.', 'Fail tidak dapat dibaca.': 'The file could not be read.', 'Gambar tidak dapat dibaca.': 'The image could not be read.',
+    'Tiada buku baharu untuk direkod (mungkin sudah diberi).': 'No new books to record (they may already be given).', 'Tiada buku ditandakan.': 'No books ticked.', 'Masukkan bilangan.': 'Enter a quantity.', 'Stok disimpan': 'Stock saved', 'Rekod stok dipadam': 'Stock record deleted', 'Agihan dibatalkan': 'Distribution cancelled',
+    'Pilih nama penuh daripada senarai cadangan.': 'Choose the full name from the suggestions.', 'Pilih cikgu.': 'Choose a teacher.', 'Pilih buku.': 'Choose a book.', 'Cikgu ditambah': 'Teacher added', 'Tiada nama baharu.': 'No new names.', 'Cikgu itu sudah ada.': 'That teacher already exists.', 'Masukkan nama cikgu.': 'Enter the teacher’s name.',
+    'Buku ditambah': 'Book added', 'Masukkan nama buku.': 'Enter the book name.', 'Buku dengan nama itu sudah ada.': 'A book with that name already exists.', 'Semua buku itu sudah ada.': 'All those books already exist.', 'Tiada baris untuk ditambah.': 'No lines to add.',
+    'Mod setempat: data hanya disimpan dalam pelayar ini. Untuk guna bersama (admin lain / peranti lain), pasang di Google Sheet mengikut panduan.': 'Local mode: data is only saved in this browser. To share it (other admins / devices), set it up on Google Sheets following the guide.',
+    'Kurang + simpanan minimum': 'Short + minimum reserve', 'Contoh': 'Example',
+    'Rekod Buku': 'Book Records', '— tahap / darjah —': '— level / year —', '— subjek —': '— subject —', 'Semua tahap': 'All levels', 'Tahap': 'Level', 'Subjek': 'Subject',
+    'Jadikan buku ini untuk kelas tahap & subjek tersebut': 'Use this book for the classes of that level & subject', 'Jadikan buku ini untuk kelas tahap &amp; subjek tersebut': 'Use this book for the classes of that level & subject',
+    '(Tahap dan Subjek boleh ditinggalkan). Contoh:': '(Level and Subject can be left out). Example:', 'Nama buku | Penerbit | Tahap | Subjek | Bilangan': 'Book name | Publisher | Level | Subject | Quantity', '. Boleh tampal terus dari Excel. Jenis ikut pilihan di atas.': '. You can paste straight from Excel. The type follows the choice above.', '—': '—', 'No. KP/ID (pilihan)': 'IC/ID No. (optional)', 'Nama pelajar': 'Student name', 'Semua subjek': 'All subjects', 'Kelas Peribadi': 'Personal Class', 'Kelas Membaca': 'Reading Class (Membaca)', 'Kelas Reading': 'English Reading Class', 'Kelas Menulis': 'Writing Class', 'Kelas Mengira': 'Counting Class (Mengira)'
+  };
+  const RE = [
+    [/^Stok (.+) tak cukup \(baki (-?\d+), perlu (\d+)\)\. Tambah stok dulu di tab Stok\.$/, 'Not enough stock of $1 (balance $2, need $3). Add stock first in the Stock tab.'],
+    [/^(\d+) buku direkod pada (.+)$/, '$1 books recorded on $2'], [/^(\d+) buku direkod\.$/, '$1 books recorded.'], [/^(\d+) buku direkod untuk (.+)$/, '$1 books recorded for $2'], [/^(\d+) buku ditambah(?:; (\d+) dilangkau \(nama sudah ada\))?(?:; dipautkan kepada (\d+) kelas)?$/, function (m) { return m[1] + ' books added' + (m[2] ? '; ' + m[2] + ' skipped (name already exists)' : '') + (m[3] ? '; linked to ' + m[3] + ' classes' : ''); }],
+    [/^(\d+) cikgu ditambah(?:; (\d+) dilangkau \(sudah ada\))?$/, function (m) { return m[1] + ' teachers added' + (m[2] ? '; ' + m[2] + ' skipped (already exist)' : ''); }],
+    [/^Siap: (\d+) pelajar baru, (\d+) dikemas kini, (\d+) tiada perubahan, (\d+) kelas baru\.$/, 'Done: $1 new students, $2 updated, $3 unchanged, $4 new classes.'],
+    [/^Gagal simpan: (.*)$/, 'Could not save: $1'], [/^Gagal baca fail: (.*?)\. Cuba simpan sebagai \.csv\.$/, 'Could not read the file: $1. Try saving it as .csv.'],
+    [/^Sambungan ke Google Sheet bermasalah: (.*)\. Perubahan mungkin tidak tersimpan\.$/, 'Connection to Google Sheets has a problem: $1. Changes may not be saved.'],
+    [/^Rekod agihan \((\d+)\)$/, 'Distribution records ($1)'], [/^Senarai cikgu \((\d+)\)$/, 'Teacher list ($1)'], [/^Tambah stok: (.+)$/, 'Add stock: $1'], [/^Sejarah stok: (.+)$/, 'Stock history: $1'],
+    [/^Menunjukkan (\d+) daripada (\d+) baris\. Tapis ikut kelas atau nama\.$/, 'Showing $1 of $2 rows. Filter by class or name.'],
+    [/^(\d+) item pelajar belum dikira kerana buku bagi kelas berkenaan belum ditetapkan\. Lihat$/, '$1 student items are not counted because the books for those classes are not set. See'],
+    [/^Lihat$/, 'See'], [/^Buku ditambah dan dipautkan kepada (\d+) kelas$/, 'Book added and linked to $1 classes'], [/^Senarai pelajar \((\d+) aktif\)$/, 'Student list ($1 active)'], [/^\(baki (-?\d+)\)$/, '(balance $1)'], [/^pelajar unik dalam fail \((\d+) baris\)\.$/, 'unique students in the file ($1 rows).'],
+    [/^Tutor tulis: kelas “(.*)”, buku “(.*)”$/, 'Tutor wrote: class “$1”, book “$2”'], [/^Pelajar baru: (\d+)$/, 'New students: $1']
+  ];
+  window.I18N = { lang: 'ms', EN, RE };
+  function tr(s) {
+    if (window.I18N.lang !== 'en' || s == null) return s;
+    const str = String(s); const k = str.trim(); if (!k) return str;
+    const lead = str.slice(0, str.indexOf(k)), trail = str.slice(str.indexOf(k) + k.length);
+    if (Object.prototype.hasOwnProperty.call(EN, k)) return lead + EN[k] + trail;
+    for (const [re, to] of RE) { const m = k.match(re); if (m) return lead + (typeof to === 'function' ? to(m) : k.replace(re, to)) + trail; }
+    return str;
+  }
+  function apply(root) {
+    if (window.I18N.lang !== 'en' || !root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName) || n.parentNode.closest('.tpl') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n => { const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+    root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => ['placeholder', 'title', 'aria-label'].forEach(a => { if (el.hasAttribute(a)) { const v = tr(el.getAttribute(a)); if (v !== el.getAttribute(a)) el.setAttribute(a, v); } }));
+  }
+  window.I18N.tr = tr; window.I18N.apply = apply;
+})();
+</script><script>(function (root) {
+  const strip = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = s => strip(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const normId = s => String(s == null ? '' : s).replace(/[^0-9a-zA-Z]/g, '').toLowerCase();
+
+  const SUBJ = [
+    ['bm', /\b(bahasa melayu|bm)\b/, 'Bahasa Melayu'],
+    ['english', /\b(english|bahasa inggeris|bi)\b/, 'English'],
+    ['matematik', /\b(matematik|maths?|mathematics)\b/, 'Matematik'],
+    ['sains', /\b(sains|science)\b/, 'Sains'],
+    ['sejarah', /\b(sejarah|history)\b/, 'Sejarah']
+  ];
+  // Seragamkan nama kelas: "TAHUN 1 - SAINS" dan "Sains - Tahun 1 (Group 2)" jadi kelas yang sama.
+  function canonClass(name) {
+    const raw = String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
+    const n = norm(raw);
+    const lv = n.match(/\b(tahun|darjah|year|tingkatan|form)\s?([1-6])\b/);
+    const sj = SUBJ.find(x => x[1].test(n));
+    if (lv && sj) {
+      const type = /tingkatan|form/.test(lv[1]) ? 'Tingkatan' : 'Tahun';
+      const level = type + ' ' + lv[2];
+      return { key: sj[0] + '|' + level.toLowerCase(), name: sj[2] + ' - ' + level, subj: sj[0], subjName: sj[2], level, levelType: type, levelNum: +lv[2] };
+    }
+    return { key: n, name: raw };
+  }
+
+  function hash(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  const docId = key => 's' + hash(key).toString(36);
+
+  function detectDelimiter(text) {
+    const first = String(text).split(/\r?\n/).find(l => l.trim()) || '';
+    const c = { '\t': 0, ',': 0, ';': 0 };
+    let q = false;
+    for (const ch of first) { if (ch === '"') q = !q; else if (!q && ch in c) c[ch]++; }
+    let best = ',', n = -1;
+    for (const k of ['\t', ',', ';']) if (c[k] > n) { n = c[k]; best = k; }
+    return best;
+  }
+
+  function parseDelimited(text, delim) {
+    text = String(text).replace(/^﻿/, '');
+    delim = delim || detectDelimiter(text);
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === delim) { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        rows.push(row); row = [];
+      } else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(c => String(c).trim() !== ''));
+  }
+
+  function guessColumns(headers) {
+    const H = headers.map(h => norm(h));
+    const pick = (res, used) => {
+      for (const re of res) { const i = H.findIndex((h, k) => !used.includes(k) && re.test(h)); if (i >= 0) return i; }
+      return -1;
+    };
+    const used = [];
+    const cls = pick([/^(enrolled lessons?|lessons?)$/, /kelas|class|subjek|subject|kursus|course/], used); if (cls >= 0) used.push(cls);
+    const name = pick([/^(nama|name)$/, /nama (pelajar|murid|penuh)|student name|full name/, /nama|name/], used); if (name >= 0) used.push(name);
+    const id = pick([/no (kp|ic|mykid|pelajar|murid)|mykid|student id|id (pelajar|murid)|^(kp|ic|id)$|\bic\b|\bkp\b/], used);
+    return { name, cls, id };
+  }
+
+  function splitClasses(cell, mode) {
+    const s = String(cell == null ? '' : cell);
+    let parts;
+    if (mode === 'none') parts = [s];
+    else if (mode === 'comma') parts = s.split(/[,;|\n\r]+/);
+    else parts = s.split(/[;|\n\r]+/);
+    return parts.map(x => x.trim()).filter(x => x && x !== '-');
+  }
+
+  // rows: data rows only (no header). map: {name, cls, id} column indexes (-1 = none)
+  function groupRows(rows, map, sepMode) {
+    const byKey = new Map(); let read = 0, skipped = 0;
+    for (const r of rows) {
+      const name = String(r[map.name] == null ? '' : r[map.name]).trim().replace(/\s+/g, ' ');
+      if (!name) { skipped++; continue; }
+      read++;
+      const ic = map.id >= 0 ? normId(r[map.id]) : '';
+      const nameKey = norm(name);
+      const key = ic ? 'id:' + ic : 'n:' + nameKey;
+      let e = byKey.get(key);
+      if (!e) { e = { key, name, ic, nameKey, classes: new Map() }; byKey.set(key, e); }
+      if (map.cls >= 0) for (const c of splitClasses(r[map.cls], sepMode)) { const cc = canonClass(c); if (cc.key && !e.classes.has(cc.key)) e.classes.set(cc.key, cc.name); }
+    }
+    // merge nameless-id entry into the one id entry with same name
+    for (const e of [...byKey.values()]) {
+      if (e.ic) continue;
+      const withId = [...byKey.values()].filter(x => x.ic && x.nameKey === e.nameKey);
+      if (withId.length === 1) { e.classes.forEach((v, k) => withId[0].classes.set(k, withId[0].classes.get(k) || v)); byKey.delete(e.key); }
+    }
+    const students = [...byKey.values()].map(e => ({ key: e.key, name: e.name, ic: e.ic, nameKey: e.nameKey, classes: [...e.classes.values()] }));
+    return { students, rowsRead: read, skipped, dupRows: read - students.length };
+  }
+
+  // existing: [{key,name,ic,nameKey,classes:[names]}]
+  function planImport(incoming, existing, classes, replace, inactiveSet) {
+    const byIc = new Map(), byName = new Map();
+    existing.forEach(e => {
+      if (e.ic) byIc.set(e.ic, e);
+      const a = byName.get(e.nameKey) || []; a.push(e); byName.set(e.nameKey, a);
+    });
+    const known = new Set(classes.map(c => c.key));
+    const newClassNames = new Map();
+    const add = [], update = [], same = [];
+    for (const s of incoming) {
+      s.classes.forEach(c => { const cc = canonClass(c); if (!known.has(cc.key) && !newClassNames.has(cc.key)) newClassNames.set(cc.key, cc.name); });
+      let m = null;
+      if (s.ic) m = byIc.get(s.ic) || (byName.get(s.nameKey) || []).find(e => !e.ic) || null;
+      else m = (byName.get(s.nameKey) || [])[0] || null;
+      const wantActive = inactiveSet ? !inactiveSet.has(s.nameKey) : null;
+      if (!m) { if (wantActive === false) s.inactive = true; add.push(s); continue; }
+      const oldSet = new Map((m.classes || []).map(c => { const cc = canonClass(c); return [cc.key, cc.name]; }));
+      const inSet = new Map(s.classes.map(c => { const cc = canonClass(c); return [cc.key, cc.name]; }));
+      let merged;
+      if (replace) merged = new Map(inSet);
+      else { merged = new Map(oldSet); inSet.forEach((v, k) => { if (!merged.has(k)) merged.set(k, v); }); }
+      const changedClasses = merged.size !== oldSet.size || [...merged.keys()].some(k => !oldSet.has(k));
+      const adoptIc = !!s.ic && !m.ic;
+      const statusChange = wantActive !== null && (m.active !== false) !== wantActive;
+      if (changedClasses || adoptIc || statusChange) update.push({ existing: m, classes: [...merged.values()], ic: s.ic || m.ic || '', active: wantActive === null ? m.active !== false : wantActive, statusChange });
+      else same.push(m);
+    }
+    return { add, update, same, newClasses: [...newClassNames].map(([key, name]) => ({ key, name })) };
+  }
+
+  const issueKey = (studentKey, classKey, role) => studentKey + '|' + classKey + '|' + role;
+
+  function requirements(student, classIndex) {
+    const out = []; const lap = [];
+    for (const cn of student.classes || []) {
+      const cc = canonClass(cn); const ck = cc.key; const c = classIndex.get(ck);
+      const base = { classKey: ck, className: c ? c.name : cc.name };
+      out.push(Object.assign({ role: 'latihan', bookId: c ? c.exercise : null }, base));
+      out.push(Object.assign({ role: 'tulis', bookId: c ? c.notebook : null }, base));
+      if (c && c.laporan && c.laporan !== 'none') lap.push(Object.assign({ role: 'laporan', bookId: c.laporan }, base));
+    }
+    // Buku laporan: satu sahaja bagi setiap pelajar walaupun masuk beberapa kelas Membaca
+    if (lap.length) { lap.sort((a, b) => a.classKey < b.classKey ? -1 : 1); out.push(lap[0]); }
+    return out;
+  }
+
+  function computeStock(books, moves, issues, students, classes) {
+    const idx = new Map(classes.map(c => [c.key, c]));
+    const issued = new Set(issues.map(i => issueKey(i.studentKey, i.classKey, i.role)));
+    const demand = {}, unset = { n: 0 };
+    for (const s of students) {
+      if (s.active === false) continue;
+      for (const r of requirements(s, idx)) {
+        if (issued.has(issueKey(s.key, r.classKey, r.role))) continue;
+        if (r.bookId === 'none') continue;
+        if (!r.bookId) { unset.n++; continue; }
+        demand[r.bookId] = (demand[r.bookId] || 0) + 1;
+      }
+    }
+    const inQ = {}, outQ = {};
+    moves.forEach(m => { inQ[m.bookId] = (inQ[m.bookId] || 0) + (Number(m.qty) || 0); });
+    issues.forEach(i => { outQ[i.bookId] = (outQ[i.bookId] || 0) + (Number(i.qty) || 1); });
+    const used = new Set(); classes.forEach(c => { if (c.exercise) used.add(c.exercise); if (c.notebook) used.add(c.notebook); if (c.laporan) used.add(c.laporan); });
+    const rows = books.map(b => {
+      const min = Number.isFinite(Number(b.min)) ? Number(b.min) : 10;
+      const inn = inQ[b.id] || 0, out = outQ[b.id] || 0, balance = inn - out, dem = demand[b.id] || 0;
+      const isUsed = used.has(b.id) || inn !== 0 || out !== 0;
+      const status = balance <= 0 ? 'habis' : balance <= min ? 'rendah' : 'ok';
+      return { book: b, min, inn, out, balance, demand: dem, shortage: Math.max(0, dem - balance), suggest: Math.max(0, dem + min - balance), status, used: isUsed };
+    });
+    return { rows, unsetItems: unset.n };
+  }
+
+  // Teka buku ikut jadual kelas. tulis: garis|petak|petakBesar|none|null ; latihanName: nama buku latihan cadangan
+  const SUBJ_LABEL = { english: 'Bahasa Inggeris' };
+  function latihanNameFor(name, cc) {
+    cc = cc || canonClass(name); const n = ' ' + norm(name) + ' ';
+    if (cc.subj) return 'Latihan ' + (SUBJ_LABEL[cc.subj] || cc.subjName) + ' ' + cc.level;
+    if (/ jawi /.test(n)) { const m = n.match(/ (?:level|tahap) (\d+) /); return 'Latihan Jawi' + (m ? ' Level ' + m[1] : ''); }
+    const u = n.match(/ upkk (.+?) $/); if (u) return 'Latihan UPKK ' + u[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    if (/ (membaca|baca) /.test(n)) return 'Latihan Membaca';
+    if (/ menulis /.test(n)) return 'Latihan Menulis';
+    if (/ reading /.test(n)) return 'Latihan Reading';
+    if (/ mengira /.test(n)) return 'Latihan Mengira';
+    return 'Latihan ' + cc.name;
+  }
+  function guessClass(name) {
+    const cc = canonClass(name); const n = ' ' + norm(name) + ' ';
+    const lat = latihanNameFor(name, cc);
+    if (cc.subj) {
+      const small = cc.levelType === 'Tahun' && cc.levelNum <= 2;
+      return { tulis: cc.subj === 'matematik' ? (small ? 'petakBesar' : 'petak') : 'garis', latihan: true, latihanName: lat };
+    }
+    if (/ personal /.test(n)) return { tulis: null, latihan: null };
+    if (/ (membaca|baca) /.test(n)) return { tulis: 'none', latihan: true, latihanName: lat, laporan: true };
+    if (/ reading /.test(n)) return { tulis: 'none', latihan: true, latihanName: lat };
+    if (/ menulis /.test(n)) return { tulis: 'garis', latihan: true, latihanName: lat };
+    if (/ (mengira|pra ?sekolah) /.test(n)) return { tulis: 'petakBesar', latihan: true, latihanName: lat, guessed: !/ pra ?sekolah /.test(n) };
+    if (/ (jawi|upkk) /.test(n)) return { tulis: 'garis', latihan: true, latihanName: lat, guessed: true };
+    return { tulis: null, latihan: null };
+  }
+
+  // ===== WhatsApp: baca mesej tutor & padan nama pendek =====
+  const MONTHS = { jan: 1, feb: 2, mac: 3, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, ogos: 8, ogs: 8, aug: 8, sep: 9, sept: 9, okt: 10, oct: 10, nov: 11, dis: 12, dec: 12 };
+  const pad = n => String(n).padStart(2, '0');
+  const isoOf = (y, m, d) => { y = +y; m = +m; d = +d; if (y < 100) y += 2000; if (m < 1 || m > 12 || d < 1 || d > 31) return null; const dt = new Date(Date.UTC(y, m - 1, d)); if (dt.getUTCMonth() !== m - 1) return null; return y + '-' + pad(m) + '-' + pad(d); };
+  function parseDate(str, now) {
+    now = now || new Date(); const s = String(str || '').toLowerCase(); const ty = now.getFullYear();
+    if (/hari ini|today/.test(s)) return isoOf(ty, now.getMonth() + 1, now.getDate());
+    if (/semalam|yesterday/.test(s)) { const d = new Date(now.getTime() - 864e5); return isoOf(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+    let m = s.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{2,4}))?/);
+    if (m) return isoOf(m[3] || ty, m[2], m[1]);
+    m = s.match(/(\d{1,2})\s*(jan|feb|mac|mar|apr|mei|may|jun|jul|ogos|ogs|aug|sept|sep|okt|oct|nov|dis|dec)[a-z]*\.?\s*(\d{4})?/);
+    if (m) return isoOf(m[3] || ty, MONTHS[m[2]], m[1]);
+    return null;
+  }
+
+  const TS = /^\[?(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4}),?\s+\d{1,2}[:.]\d{2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?\]?\s*(?:-\s*)?([^:\n]{1,60}?):\s?(.*)$/i;
+  const KEYS = [
+    ['name', /^(nama( ?(pelajar|murid|student|budak))?|name|pelajar|murid|student|budak)$/],
+    ['class', /^(kelas|class|subjek|subject)$/],
+    ['books', /^(buku( ?(diberi|yang diberi|diberikan))?|book|books)$/],
+    ['date', /^(tarikh( ?(diberi|beri))?|date)$/],
+    ['by', /^(tutor|cikgu|guru|diberi oleh|oleh|teacher)$/]
+  ];
+  const KV = /^\s*[*_~]*\s*([A-Za-z ]{2,24}?)\s*[*_~]*\s*[:：=]\s*(.*)$/;
+  const keyOf = label => { const l = norm(label); for (const [k, re] of KEYS) if (re.test(l)) return k; return null; };
+  const tidy = v => String(v || '').replace(/\((?:cth|contoh|e\.g)[^)]*\)/ig, '').replace(/^[*_~\s]+|[*_~\s]+$/g, '').trim();
+  function splitNames(v) {
+    return tidy(v).split(/[\n,;+]| dan | & /i).map(x => x.replace(/^\s*(?:\d+\s*[.)]|[-•*])\s*/, '').replace(/^@/, '').replace(/^[*_~\s]+|[*_~\s]+$/g, '').trim()).filter(x => x.length >= 2 && !/^[-–.]+$/.test(x));
+  }
+  function parseWhatsApp(text, now) {
+    const lines = String(text || '').replace(/[‎‏‪-  ]/g, ' ').replace(/\r/g, '').split('\n');
+    const msgs = []; let cur = null;
+    for (const ln of lines) {
+      const m = ln.match(TS);
+      if (m) { cur = { sender: m[4].trim(), date: isoOf(m[3], m[2], m[1]), body: [m[5]] }; msgs.push(cur); }
+      else if (cur) cur.body.push(ln);
+    }
+    if (!msgs.length) msgs.push({ sender: null, date: null, body: lines });
+    const rows = [];
+    for (const msg of msgs) {
+      const mine = [];
+      let rec = { names: [], class: '', books: '', date: '', by: '' }, last = null; const free = [];
+      const flush = () => {
+        rec.names.forEach(n => mine.push({ rawName: n, rawClass: rec.class, rawBooks: rec.books, date: (rec.date && parseDate(rec.date, now)) || msg.date || null, by: rec.by || msg.sender || '' }));
+        rec = { names: [], class: '', books: '', date: '', by: '' }; last = null;
+      };
+      for (const raw of msg.body) {
+        const ln = raw.trim(); if (!ln) continue;
+        const kv = ln.match(KV); const k = kv ? keyOf(kv[1]) : null;
+        if (k) {
+          const val = tidy(kv[2]);
+          const others = rec.class || rec.books || rec.date || rec.by;
+          if (rec.names.length && ((k === 'name' && others) || (k !== 'name' && rec[k]))) flush();
+          if (k === 'name') rec.names.push(...splitNames(val)); else rec[k] = val;
+          last = k;
+        } else if (last === 'name') rec.names.push(...splitNames(ln));
+        else if (last) rec[last] = (rec[last] + ' ' + tidy(ln)).trim();
+        else free.push(ln);
+      }
+      flush();
+      if (mine.length) rows.push(...mine);
+      else free.forEach(f => { const t = tidy(f); if (t.length >= 3) rows.push({ rawName: t, rawClass: t, rawBooks: t, date: msg.date || null, by: msg.sender || '', freeform: true }); });
+    }
+    return { rows };
+  }
+
+  const NSTOP = new Set(['bin', 'binti', 'bt', 'bte', 'binte', 'b', 'a', 'l', 'p', 'al', 'ap', 'anak']);
+  const NALIAS = { muhd: 'muhammad', mhd: 'muhammad', mohd: 'muhammad', md: 'muhammad', mohammad: 'muhammad', mohamad: 'muhammad', muhamad: 'muhammad', muhammed: 'muhammad', mohamed: 'muhammad', nurul: 'nur', noor: 'nur', nor: 'nur', sitti: 'siti' };
+  function nameTokens(s) { const t = norm(s).split(' ').filter(Boolean).map(x => NALIAS[x] || x); const f = t.filter(x => !NSTOP.has(x)); return f.length ? f : t; }
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let min = i;
+      for (let j = 1; j <= b.length; j++) { const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); cur.push(v); if (v < min) min = v; }
+      if (min > max) return max + 1; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function tokScore(q, c) {
+    if (q === c) return 1;
+    if (q.length >= 2 && c.startsWith(q)) return q.length >= 3 ? 0.88 : 0.5;
+    if (q.length >= 5 && lev(q, c, 1) <= 1) return 0.8;
+    if (q.length >= 8 && lev(q, c, 2) <= 2) return 0.7;
+    return 0;
+  }
+  // students: [{name,classes,...}] ; boostKeys: Set of class keys yang dipadankan
+  function matchStudents(query, students, boostKeys) {
+    const Q = [...new Set(nameTokens(query))]; if (!Q.length) return [];
+    const out = [];
+    for (const s of students) {
+      const C = [...new Set(nameTokens(s.name))]; if (!C.length) continue;
+      const used = new Set(); let sum = 0, hit = 0, firstBonus = 0;
+      Q.forEach((q, qi) => {
+        let best = 0, bi = -1;
+        C.forEach((c, ci) => { if (used.has(ci)) return; const sc = tokScore(q, c); if (sc > best) { best = sc; bi = ci; } });
+        if (bi >= 0) { used.add(bi); sum += best; hit++; if (qi === 0 && bi === 0 && best >= 0.85) firstBonus = 0.1; }
+      });
+      const frac = sum / Q.length; if (frac < 0.5) continue;
+      const cov = used.size / C.length;
+      const boosted = !!(boostKeys && boostKeys.size && (s.classes || []).some(c => boostKeys.has(canonClass(c).key)));
+      out.push({ student: s, score: Math.min(1, frac * 0.7 + cov * 0.2 + firstBonus) + (boosted ? 0.15 : 0), full: hit === Q.length && frac >= 0.85, boosted });
+    }
+    return out.sort((a, b) => b.score - a.score).slice(0, 8);
+  }
+  function decide(cands) {
+    if (!cands.length) return { state: 'none' };
+    const t = cands[0], s2 = cands[1];
+    return (t.full && t.score >= 0.7 && (!s2 || t.score - s2.score >= 0.12)) ? { state: 'auto', top: t } : { state: 'pick', top: t };
+  }
+
+  const LSUBJ = [['bm', / (bm|bahasa melayu|b melayu|melayu) /], ['english', / (bi|english|eng|bahasa inggeris|inggeris) /], ['matematik', / (matematik|math|maths|mat|mate) /], ['sains', / (sains|science|sc) /], ['sejarah', / (sejarah|sej|history) /]];
+  const CSTOP = new Set(['kelas', 'class', 'buku', 'dan', 'dah', 'bagi', 'dengan', 'untuk']);
+  function classHints(raw) {
+    const s = ' ' + norm(raw) + ' '; const h = { level: null, subj: null, tokens: [] };
+    const lv = s.match(/ (tahun|thn|darjah|year|yr|std|standard|p) ?([1-6]) /); const fm = s.match(/ (tingkatan|ting|tkt|form|f) ?([1-5]) /); const tm = s.match(/ t ?([1-5]) /);
+    if (lv) h.level = ['Tahun ' + lv[2]]; else if (fm) h.level = ['Tingkatan ' + fm[2]]; else if (tm) h.level = ['Tahun ' + tm[1], 'Tingkatan ' + tm[1]]; // "T4" boleh jadi Tahun 4 atau Tingkatan 4
+    const sj = LSUBJ.find(x => x[1].test(s)); if (sj) h.subj = sj[0];
+    h.tokens = s.trim().split(' ').filter(t => t && !CSTOP.has(t));
+    return h;
+  }
+  function matchClasses(h, classes) {
+    if (h.level || h.subj) return classes.filter(c => { const cc = canonClass(c.name); const g = classGroup(c.name); return (!h.level || h.level.includes(g.group)) && (!h.subj || cc.subj === h.subj); }).map(c => c.key);
+    if (h.tokens.length && h.tokens.length <= 4) return classes.filter(c => { const n = ' ' + norm(c.name) + ' '; return h.tokens.every(t => n.includes(' ' + t + ' ')); }).map(c => c.key);
+    return [];
+  }
+  function detectRoles(raw) {
+    const s = ' ' + norm(raw) + ' '; const r = new Set(); let hint = '';
+    if (/ (latihan|exercise|activity) /.test(s)) r.add('latihan');
+    if (/ (tulis|petak|garis|square|nota|note) /.test(s)) { r.add('tulis'); const m = s.match(/ (petak|garis|square) /); if (m) hint = m[1]; }
+    if (/ (laporan|report) /.test(s)) r.add('laporan');
+    if (/ (semua|kedua|dua dua|set|lengkap|all) /.test(s)) { r.add('latihan'); r.add('tulis'); }
+    return { roles: r.size ? r : null, hint };
+  }
+
+  const SUBJ_ORDER = { bm: 0, english: 1, matematik: 2, sains: 3, sejarah: 4 };
+  // Kumpulan untuk pemilihan di Agihan: kelas (peringkat) -> subjek
+  function classGroup(name) {
+    const cc = canonClass(name);
+    if (cc.subj) return { group: cc.level, subject: cc.subjName, order: (cc.levelType === 'Tahun' ? 0 : 10) + cc.levelNum, sub: SUBJ_ORDER[cc.subj] };
+    const n = ' ' + norm(name) + ' ';
+    const defs = [[/ personal /, 'Kelas Peribadi'], [/ (membaca|baca) /, 'Kelas Membaca'], [/ reading /, 'Kelas Reading'], [/ menulis /, 'Kelas Menulis'], [/ (mengira|pra ?sekolah) /, 'Kelas Mengira'], [/ jawi /, 'Jawi'], [/ upkk /, 'UPKK']];
+    const i = defs.findIndex(d => d[0].test(n));
+    return { group: i >= 0 ? defs[i][1] : 'Lain-lain', subject: cc.name, order: 100 + (i >= 0 ? i : 99), sub: 9 };
+  }
+
+  const L = { parseDate, parseWhatsApp, matchStudents, decide, classHints, matchClasses, detectRoles, nameTokens, classGroup, canonClass, norm, normId, hash, docId, detectDelimiter, parseDelimited, guessColumns, splitClasses, groupRows, planImport, issueKey, requirements, computeStock, guessClass, latihanNameFor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = L; else root.Logic = L;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script><script>(function () {
+  const L = window.Logic;
+  const $ = s => document.querySelector(s);
+  const I = window.I18N; try { I.lang = localStorage.getItem('rb_lang') === 'en' ? 'en' : 'ms'; } catch (e) { }
+  const tr = s => I.tr(s);
+  function setStatic() {
+    document.documentElement.lang = I.lang; document.title = tr('Sistem Rekod Buku');
+    $('#refbtn').textContent = tr('↻ Muat semula'); $('.brand b').textContent = tr('Rekod Buku'); if (!S.ready) $('#ptitle').textContent = tr('Sistem Rekod Buku'); document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.v === I.lang));
+  }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const fmt = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (d || ''); };
+  const clean = o => JSON.parse(JSON.stringify(o));
+
+  const defaultLatihan = () => {
+    const out = []; const add = (id, name) => out.push({ id: 'lat-' + id, name, kind: 'latihan', min: 10, publisher: '' });
+    const bm = ['bm', 'Bahasa Melayu'], bi = ['bi', 'Bahasa Inggeris'], mt = ['mat', 'Matematik'], sn = ['sns', 'Sains'], sj = ['sej', 'Sejarah'];
+    for (let t = 1; t <= 6; t++) [bm, bi, mt, sn].forEach(([k, n]) => add(k + '-t' + t, 'Latihan ' + n + ' Tahun ' + t));
+    for (let f = 1; f <= 5; f++) [bm, bi, mt, sj, sn].forEach(([k, n]) => add(k + '-f' + f, 'Latihan ' + n + ' Tingkatan ' + f));
+    [['ibadah', 'Ibadah'], ['akidah', 'Akidah'], ['sirah', 'Sirah'], ['arab', 'Bahasa Arab']].forEach(([k, n]) => add('upkk-' + k, 'Latihan UPKK ' + n));
+    add('jawi1', 'Latihan Jawi Level 1'); add('jawi2', 'Latihan Jawi Level 2');
+    add('membaca', 'Latihan Membaca'); add('menulis', 'Latihan Menulis'); add('reading', 'Latihan Reading'); add('mengira', 'Latihan Mengira');
+    return out;
+  };
+  const mergeDefaults = books => { const have = new Set(books.map(b => b.id)), names = new Set(books.map(b => L.norm(b.name))); defaultLatihan().forEach(b => { if (!have.has(b.id) && !names.has(L.norm(b.name))) books.push(b); }); return books; };
+  const defaultCfg = () => ({
+    books: [
+      { id: 'tulis-petak', name: 'Buku Petak', kind: 'tulis', min: 10 },
+      { id: 'tulis-petak-besar', name: 'Buku Petak Besar', kind: 'tulis', min: 10 },
+      { id: 'tulis-petak-kecil', name: 'Buku Petak Kecil', kind: 'tulis', min: 10 },
+      { id: 'tulis-small-square', name: 'Buku Small Square', kind: 'tulis', min: 10 },
+      { id: 'tulis-garis1', name: 'Buku Garis 1', kind: 'tulis', min: 10 },
+      { id: 'tulis-garis3', name: 'Buku Garis 3', kind: 'tulis', min: 10 },
+      { id: 'laporan-membaca', name: 'Buku Laporan Membaca', kind: 'laporan', min: 10 }
+    ].concat(defaultLatihan()),
+    classes: [],
+    rules: { garis: 'tulis-garis1', petak: 'tulis-petak', petakBesar: 'tulis-petak-besar', laporan: 'laporan-membaca' }
+  });
+
+  const S = { teachers: [], img: {}, cfg: defaultCfg(), cfgSaved: false, students: [], issues: [], moves: [], loaded: {}, tab: 'ringkasan', sel: new Set(), date: today(), f: {}, imp: null, busy: false, pending: 0, by: '', wa: { text: '', rows: null }, err: '', ready: false };
+
+  // ---------- storage ----------
+  // Dua mod: 'gas' (Google Sheet melalui Apps Script, dikongsi) dan 'local' (pelayar ini sahaja).
+  const Store = (() => {
+    const API = /^https:/.test(window.API_URL || '') ? window.API_URL : '';
+    const GAS = !!API || (typeof google !== 'undefined' && google.script && google.script.run);
+    let pin = ''; try { pin = localStorage.getItem('rb_pin') || ''; } catch (e) { }
+    if (!pin && window.AUTO_PIN) pin = window.AUTO_PIN;
+    const call = API
+      ? (fn, ...a) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args: [pin, ...a] }), redirect: 'follow' })
+        .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j.result; })
+      : (fn, ...a) => new Promise((res, rej) => { google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error((e && e.message) || String(e))))[fn](pin, ...a); });
+    let mem = {};
+    const get = () => { try { return JSON.parse(localStorage.getItem('rb_data') || '{}'); } catch (e) { return mem; } };
+    const set = o => { try { localStorage.setItem('rb_data', JSON.stringify(o)); } catch (e) { mem = o; } };
+    return {
+      mode: GAS ? 'gas' : 'local',
+      setPin(p) { pin = p; try { localStorage.setItem('rb_pin', p); } catch (e) { } },
+      async load() {
+        if (GAS) return JSON.parse(await call('getAll'));
+        const d = get(); const v = k => Object.values(d[k] || {}); const config = {}; v('config').forEach(o => config[o.id] = o);
+        return { config, students: v('students'), issues: v('issues'), moves: v('moves') };
+      },
+      async saveMany(col, objs) {
+        if (GAS) return call('saveMany', col, JSON.stringify(objs));
+        const d = get(); d[col] = d[col] || {}; objs.forEach(o => { d[col][o.id] = o; }); set(d);
+      },
+      async remove(col, id) {
+        if (GAS) return call('removeOne', col, id);
+        const d = get(); if (d[col]) delete d[col][id]; set(d);
+      }
+    };
+  })();
+  const fail = e => { console.error(e); toast('Gagal simpan: ' + (e && e.message || e)); };
+  async function write(fn) { S.pending++; try { await fn(); } catch (e) { fail(e); S.pending--; await refresh(true); return; } S.pending--; }
+  function upsert(arr, obj) { const i = arr.findIndex(x => x.id === obj.id); if (i >= 0) arr[i] = obj; else arr.push(obj); }
+  const putMany = (col, arr) => write(() => Store.saveMany(col, clean(arr)));
+  const saveCfg = () => { S.cfgSaved = true; return putMany('config', [{ id: 'books', v: S.cfg.books }, { id: 'classes', v: S.cfg.classes }, { id: 'rules', v: S.cfg.rules }]); };
+  const saveTeachers = () => putMany('config', [{ id: 'teachers', v: S.teachers }]);
+  const putStudent = s => { upsert(S.students, s); return putMany('students', [s]); };
+  const delIssue = id => { S.issues = S.issues.filter(x => x.id !== id); return write(() => Store.remove('issues', id)); };
+  const putMove = m => { upsert(S.moves, m); return putMany('moves', [m]); };
+  const delMove = id => { S.moves = S.moves.filter(x => x.id !== id); return write(() => Store.remove('moves', id)); };
+
+  function applyData(d) {
+    const c = d.config || {}; const def = defaultCfg();
+    S.cfg = { books: c.books ? c.books.v : def.books, classes: c.classes ? c.classes.v : [], rules: Object.assign(def.rules, c.rules ? c.rules.v : {}) };
+    S.cfgSaved = !!(c.books || c.classes);
+    S.img = {}; Object.keys(c).forEach(k => { if (k.indexOf('img-') === 0) S.img[k.slice(4)] = c[k].v; });
+    S.needSeed = !c.seed2; if (S.needSeed) mergeDefaults(S.cfg.books);
+    S.teachers = c.teachers && c.teachers.v ? c.teachers.v : [];
+    S.students = d.students || []; S.issues = d.issues || []; S.moves = d.moves || [];
+  }
+  async function seedOnce() { if (!S.needSeed) return; S.needSeed = false; await saveCfg(); await putMany('config', [{ id: 'seed2', v: 1 }]); }
+  async function refresh(force) {
+    if (S.pending > 0 && !force) return;
+    try { applyData(await Store.load()); S.err = ''; await seedOnce(); }
+    catch (e) { if (/PIN/.test(e.message)) { askPin(pinMsg(e)); return; } S.err = e.message; }
+    render();
+  }
+  const pinMsg = e => /belum/.test(e.message) ? e.message : (S.pinTried ? 'PIN salah. Cuba lagi.' : '');
+  function askPin(msg) {
+    $('#tabs').innerHTML = '';
+    $('#view').innerHTML = `<div class="card" style="max-width:380px;margin:40px auto"><h2>Masukkan PIN</h2>${msg ? `<div class="banner">${esc(msg)}</div>` : ''}<div class="row"><input id="pininp" type="password" inputmode="numeric" autocomplete="off" class="grow"><button class="pri" data-act="setpin">Masuk</button></div></div>`; I.apply($('#view')); setStatic();
+  }
+  async function initStore() {
+    try { applyData(await Store.load()); await seedOnce(); }
+    catch (e) { if (/PIN/.test(e.message)) { askPin(pinMsg(e)); return; } S.err = e.message; }
+    S.ready = true; render();
+    setInterval(() => {
+      const ae = document.activeElement;
+      if (document.hidden || S.busy || S.pending || $('#modal').style.display === 'flex' || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox' && $('#view').contains(ae))) return;
+      refresh();
+    }, 20000);
+  }
+
+  // ---------- derived ----------
+  function derive() {
+    const idx = new Map(S.cfg.classes.map(c => [c.key, c]));
+    const bookMap = new Map(S.cfg.books.map(b => [b.id, b]));
+    const issued = new Map(S.issues.map(i => [L.issueKey(i.studentKey, i.classKey, i.role), i]));
+    const stock = L.computeStock(S.cfg.books, S.moves, S.issues, S.students, S.cfg.classes);
+    const stockMap = new Map(stock.rows.map(r => [r.book.id, r]));
+    return { idx, bookMap, issued, stock, stockMap };
+  }
+
+  // ---------- ui helpers ----------
+  let toastT;
+  function toast(m) { const t = $('#toast'); t.textContent = tr(m); t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3800); }
+  function modal(html) { const m = $('#modal'); m.innerHTML = '<div>' + html + '</div>'; m.style.display = 'flex'; I.apply(m); }
+  function closeModal() { $('#modal').style.display = 'none'; $('#modal').innerHTML = ''; }
+  const LEVELS = ['Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3', 'Tingkatan 4', 'Tingkatan 5', 'Level 1', 'Level 2'];
+  const SUBJ = [['Bahasa Melayu', 'bahasa melayu'], ['Bahasa Inggeris', 'english'], ['Matematik', 'matematik'], ['Sains', 'sains'], ['Sejarah', 'sejarah'], ['UPKK Ibadah', 'upkk ibadah'], ['UPKK Akidah', 'upkk akidah'], ['UPKK Sirah', 'upkk sirah'], ['UPKK Bahasa Arab', 'upkk bahasa arab'], ['Jawi', 'jawi'], ['Membaca', 'membaca'], ['Menulis', 'menulis'], ['Reading', 'reading'], ['Mengira', 'mengira']];
+  function classesFor(subj, level) {
+    if (!subj) return [];
+    const cc = level ? L.canonClass(subj + ' ' + level) : null;
+    if (cc && cc.subj) return S.cfg.classes.filter(c => c.key === cc.key);
+    const e = SUBJ.find(x => x[0] === subj); const ns = e ? e[1] : L.norm(subj), nl = L.norm(level || '');
+    return S.cfg.classes.filter(c => { const n = L.norm(c.name); return n.includes(ns) && (!nl || n.includes(nl)); });
+  }
+  const optList = (arr, cur, ph) => `<option value="">${ph}</option>` + arr.map(x => { const v = Array.isArray(x) ? x[0] : x; return `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(v)}</option>`; }).join('');
+  const nbRead = () => ({ name: $('#nbname').value, pub: $('#nbpub').value, qty: $('#nbqty').value, kind: $('#nbkind').value, level: $('#nblevel').value, subj: $('#nbsubj').value, link: $('#nblink') ? $('#nblink').checked : true, bulk: $('#nbbulk').value, img: (S.nb || {}).img });
+  const shrinkImg = file => new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => { const m = 260, k = Math.min(1, m / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); let q = 0.8, d = c.toDataURL('image/jpeg', q); while (d.length > 40000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); } res(d); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+  const thumb = (b, sz) => S.img[b.id] ? `<img src="${S.img[b.id]}" alt="" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:6px;border:1px solid var(--line,#ddd);vertical-align:middle">` : '';
+  const KIND = { latihan: 'Latihan', tulis: 'Tulis', laporan: 'Laporan' };
+  const statusTag = r => r.status === 'habis' ? '<span class="tag bad">Habis</span>' : r.status === 'rendah' ? '<span class="tag warn">Rendah</span>' : '<span class="tag ok">OK</span>';
+  const bookOpts = (kind, sel, extra) => (extra || '') + S.cfg.books.filter(b => b.kind === kind).map(b => `<option value="${esc(b.id)}" ${sel === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+  const bookName = (D, id) => id === 'none' ? '—' : (D.bookMap.get(id) || {}).name || '(buku dipadam)';
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); toast('Disalin ke clipboard'); }
+    catch (e) { modal(`<h2>Salin teks ini</h2><textarea readonly style="min-height:200px">${esc(t)}</textarea><div class="row"><button data-act="close">Tutup</button></div>`); }
+  }
+
+  // ---------- tabs ----------
+  const TABS = [['ringkasan', 'Ringkasan'], ['agihan', 'Agihan'], ['cikgu', 'Cikgu'], ['wa', 'WhatsApp'], ['stok', 'Stok'], ['pelajar', 'Pelajar'], ['rekod', 'Rekod'], ['tetapan', 'Tetapan']];
+  const ICON = {
+    ringkasan: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    cikgu: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+    agihan: '<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"/><path d="M12 3v12m0 0-4-4m4 4 4-4"/>',
+    wa: '<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    stok: '<path d="M21 8 12 3 3 8l9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+    pelajar: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+    rekod: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    tetapan: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    buku: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    cek: '<path d="M20 6 9 17l-5-5"/>',
+    amaran: '<path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'
+  };
+  const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  function render() {
+    if (!S.ready) { $('#view').innerHTML = '<p class="mut">' + tr('Memuatkan data…') + '</p>'; return; }
+    const ae = document.activeElement; const fid = ae && ae.id && $('#view').contains(ae) ? ae.id : null; const pos = fid && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+    $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-act="tab" data-v="${k}" class="${S.tab === k ? 'on' : ''}">${ico(k)}<span>${n}</span></button>`).join('');
+    $('#ptitle').textContent = tr((TABS.find(t => t[0] === S.tab) || [0, 'Sistem Rekod Buku'])[1]); I.apply($('#tabs'));
+    const D = derive();
+    let banner = '';
+    if (S.err) banner = '<div class="banner">Sambungan ke Google Sheet bermasalah: ' + esc(S.err) + '. Perubahan mungkin tidak tersimpan.</div>';
+    else if (Store.mode === 'local') banner = '<div class="banner">Mod setempat: data hanya disimpan dalam pelayar ini. Untuk guna bersama (admin lain / peranti lain), pasang di Google Sheet mengikut panduan.</div>';
+    const fn = { ringkasan: vRingkasan, agihan: vAgihan, cikgu: vCikgu, wa: vWa, stok: vStok, pelajar: vPelajar, rekod: vRekod, tetapan: vTetapan }[S.tab];
+    $('#view').innerHTML = banner + fn(D); I.apply($('#view')); setStatic();
+    if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (pos) try { el.setSelectionRange(pos[0], pos[1]); } catch (e) { } } }
+  }
+  const changed = () => render();
+
+  // ---------- Ringkasan ----------
+  function vRingkasan(D) {
+    const act = S.students.filter(s => s.active !== false);
+    const rows = D.stock.rows.filter(r => r.used);
+    const low = rows.filter(r => r.status !== 'ok' || r.shortage > 0);
+    const buy = rows.filter(r => r.suggest > 0);
+    const demand = rows.reduce((a, r) => a + r.demand, 0);
+    let h = '';
+    if (!S.cfg.classes.length || !S.students.length || !S.moves.length) {
+      h += `<div class="card"><h2>Mula di sini</h2><ol style="margin:0;padding-left:20px;line-height:1.9">
+      <li class="${S.students.length ? 'mut' : ''}">Tab <b>Pelajar</b>: import senarai pelajar (fail eksport .xlsx/.csv). Kelas dan tekaan buku akan dibina automatik.</li>
+      <li class="${S.cfg.classes.length ? 'mut' : ''}">Tab <b>Tetapan</b>: semak buku latihan &amp; buku tulis bagi setiap kelas.</li>
+      <li class="${S.moves.length ? 'mut' : ''}">Tab <b>Stok</b>: masukkan bilangan stok awal setiap buku.</li>
+      <li>Tab <b>Agihan</b>: rekod buku yang diberi kepada pelajar.</li></ol></div>`;
+    }
+    h += `<div class="grid" style="margin-bottom:14px">
+      <div class="stat s1"><i>${ico('pelajar')}</i><div><b>${act.length}</b><span>Pelajar aktif</span></div></div>
+      <div class="stat s2"><i>${ico('cek')}</i><div><b>${S.issues.reduce((n, i) => n + (Number(i.qty) || 1), 0)}</b><span>Buku sudah diagih</span></div></div>
+      <div class="stat s3"><i>${ico('buku')}</i><div><b>${demand}</b><span>Buku belum diagih</span></div></div>
+      <div class="stat s4"><i>${ico('amaran')}</i><div><b>${low.length}</b><span>Buku stok rendah / kurang</span></div></div></div>`;
+    if (D.stock.unsetItems) h += `<div class="banner">${D.stock.unsetItems} item pelajar belum dikira kerana buku bagi kelas berkenaan belum ditetapkan. Lihat <a href="#" data-act="tab" data-v="tetapan">Tetapan</a>.</div>`;
+    h += '<div class="card"><h2>Senarai perlu dibeli</h2>';
+    if (!buy.length) h += '<p class="mut">Tiada. Semua stok mencukupi buat masa ini.</p>';
+    else h += `<div class="scroll"><table><tr><th>Buku</th><th class="n">Baki</th><th class="n">Belum agih</th><th class="n">Kurang</th><th class="n" title="Kurang + simpanan minimum">Cadangan beli</th><th>Status</th></tr>` +
+      buy.map(r => `<tr><td>${esc(r.book.name)}</td><td class="n">${r.balance}</td><td class="n">${r.demand}</td><td class="n">${r.shortage ? '<b style="color:var(--bad)">' + r.shortage + '</b>' : 0}</td><td class="n"><b>${r.suggest}</b></td><td>${statusTag(r)}</td></tr>`).join('') +
+      `</table></div><div class="row" style="margin-top:10px"><button data-act="copybuy">Salin senarai beli</button></div>`;
+    h += '</div>';
+    const warn = low.filter(r => !buy.includes(r));
+    if (warn.length) h += `<div class="card"><h2>Stok tinggal sikit</h2><div class="scroll"><table><tr><th>Buku</th><th class="n">Baki</th><th class="n">Minimum</th><th>Status</th></tr>${warn.map(r => `<tr><td>${esc(r.book.name)}</td><td class="n">${r.balance}</td><td class="n">${r.min}</td><td>${statusTag(r)}</td></tr>`).join('')}</table></div></div>`;
+    return h;
+  }
+
+  // ---------- Agihan ----------
+  const classInfo = (D, key) => { const c = D.idx.get(key); return L.classGroup(c ? c.name : key); };
+  function agRows(D) {
+    const q = L.norm(S.f.agq || ''); const hide = S.f.aghide !== false; const gsel = S.f.agg || ''; const ssel = S.f.ags || '';
+    const out = [];
+    if (!gsel && !q) return out;
+    S.students.filter(s => s.active !== false).sort((a, b) => a.name.localeCompare(b.name)).forEach(s => {
+      if (q && !s.nameKey.includes(q)) return;
+      const reqs = L.requirements(s, D.idx); const byClass = new Map();
+      reqs.forEach(r => { if (!byClass.has(r.classKey)) byClass.set(r.classKey, { s, classKey: r.classKey, className: r.className, items: {} }); byClass.get(r.classKey).items[r.role] = r; });
+      byClass.forEach(row => {
+        if (gsel && !q) { const ci = classInfo(D, row.classKey); if (ci.group !== gsel) return; if (ssel && row.classKey !== ssel) return; }
+        const pend = Object.values(row.items).some(r => r.bookId && r.bookId !== 'none' && !D.issued.has(L.issueKey(s.key, r.classKey, r.role)));
+        if (hide && !pend) return;
+        out.push(row);
+      });
+    });
+    return out;
+  }
+  function allPending(D) {
+    const m = new Map();
+    S.students.filter(s => s.active !== false).forEach(s => L.requirements(s, D.idx).forEach(r => {
+      const k = L.issueKey(s.key, r.classKey, r.role);
+      if (r.bookId && r.bookId !== 'none' && !D.issued.has(k)) m.set(k, { s, r });
+    }));
+    return m;
+  }
+  function vAgihan(D) {
+    const pend = allPending(D); const byClass = new Map();
+    pend.forEach(({ r }) => byClass.set(r.classKey, (byClass.get(r.classKey) || 0) + 1));
+    const groups = new Map();
+    D.idx.forEach(c => { const ci = L.classGroup(c.name); let g = groups.get(ci.group); if (!g) { g = { name: ci.group, order: ci.order, n: 0, subs: [] }; groups.set(ci.group, g); } const n = byClass.get(c.key) || 0; g.n += n; g.subs.push({ key: c.key, name: ci.subject, sub: ci.sub, n }); });
+    const glist = [...groups.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+    const gsel = S.f.agg || ''; const ssel = S.f.ags || ''; const cur = groups.get(gsel);
+    const chip = (act, v, label, n, on) => `<button class="chip ${on ? 'on' : ''} ${n ? '' : 'zero'}" data-act="${act}" data-v="${esc(v)}">${esc(label)} <span class="cnt">${n}</span></button>`;
+    const rows = agRows(D); const shown = rows.slice(0, 150);
+    const cell = (row, role) => {
+      const r = row.items[role]; if (!r) return '<span class="mut">—</span>';
+      const k = L.issueKey(row.s.key, r.classKey, r.role); const iss = D.issued.get(k);
+      if (iss) return `<span class="done">✓ ${role === 'laporan' ? 'disediakan ' : ''}${fmt(iss.date)}</span>`;
+      if (r.bookId === 'none') return '<span class="mut">tak perlu</span>';
+      if (!r.bookId) return '<span class="tag warn">belum ditetapkan</span>';
+      const st = D.stockMap.get(r.bookId);
+      return `<label class="chk"><input type="checkbox" data-act="sel" data-k="${esc(k)}" ${S.sel.has(k) ? 'checked' : ''}> <span>${esc(bookName(D, r.bookId))}${st ? ` <span class="mut small">(baki ${st.balance})</span>` : ''}${role === 'laporan' ? ' <span class="mut small">· simpan di pusat</span>' : ''}</span></label>`;
+    };
+    let h = `<div class="card"><div class="row">
+      <label>Tarikh agihan <input type="date" id="agdate" value="${esc(S.date)}"></label>
+      <input id="agby" placeholder="Diberi oleh (nama tutor, pilihan)" value="${esc(S.by || '')}" style="width:210px">
+      <input id="agq" class="grow" placeholder="Atau cari nama pelajar (semua kelas)…" value="${esc(S.f.agq || '')}">
+      <label class="chk"><input type="checkbox" id="aghide" ${S.f.aghide !== false ? 'checked' : ''}> Sembunyi yang dah dapat semua</label></div>
+      <div class="small mut" style="margin-bottom:4px">1. Pilih kelas <span class="mut">(nombor = buku belum diagih)</span></div>
+      <div class="chips">${glist.map(g => chip('agg', g.name, g.name, g.n, g.name === gsel)).join('') || '<span class="mut">Belum ada kelas.</span>'}</div>`;
+    if (cur) h += `<div class="small mut" style="margin:10px 0 4px">2. Pilih subjek</div><div class="chips">${chip('ags', '', 'Semua subjek', cur.n, !ssel)}${cur.subs.sort((a, b) => a.sub - b.sub || a.name.localeCompare(b.name)).map(x => chip('ags', x.key, x.name, x.n, ssel === x.key)).join('')}</div>`;
+    h += '<div style="height:12px"></div>';
+    if (!gsel && !S.f.agq && S.students.length) h += '<p class="mut">Pilih kelas di atas untuk papar senarai pelajar.</p>';
+    if (!S.students.length) h += '<p class="mut">Belum ada pelajar. Import dulu di tab Pelajar.</p>';
+    else if (!gsel && !S.f.agq) { }
+    else if (!rows.length) h += '<p class="mut">Semua pelajar di sini sudah dapat buku, atau tiada pelajar.</p>';
+    else { const hasLap = shown.some(r => r.items.laporan); h += `<div class="scroll"><table><tr><th>Pelajar</th><th>Kelas</th><th>Buku latihan</th><th>Buku tulis</th>${hasLap ? '<th>Buku laporan</th>' : ''}</tr>${shown.map(row => `<tr><td>${esc(row.s.name)}</td><td>${esc(row.className)}</td><td>${cell(row, 'latihan')}</td><td>${cell(row, 'tulis')}</td>${hasLap ? `<td>${cell(row, 'laporan')}</td>` : ''}</tr>`).join('')}</table></div>` +
+      (rows.length > shown.length ? `<p class="mut small">Menunjukkan ${shown.length} daripada ${rows.length} baris. Tapis ikut kelas atau nama.</p>` : ''); }
+    h += '</div>';
+    h += `<div class="bar"><b>${S.sel.size}</b> item dipilih
+      <button data-act="selall">Pilih semua dalam senarai</button><button data-act="selnone">Kosongkan</button>
+      <button class="pri" data-act="issue" ${S.sel.size ? '' : 'disabled'} style="margin-left:auto">Rekod agihan</button></div>`;
+    return h;
+  }
+  // entries: [{ik, date, by}] -> pulang bilangan direkod, 0 (tiada baharu) atau -1 (stok tak cukup)
+  async function recordIssues(entries) {
+    const D = derive(); const pend = allPending(D); const seen = new Set();
+    const items = entries.filter(e => pend.has(e.ik) && !seen.has(e.ik) && seen.add(e.ik));
+    if (!items.length) { toast('Tiada buku baharu untuk direkod (mungkin sudah diberi).'); return 0; }
+    const need = {}; items.forEach(e => { const b = pend.get(e.ik).r.bookId; need[b] = (need[b] || 0) + 1; });
+    for (const b in need) { const st = D.stockMap.get(b); if (!st || st.balance < need[b]) { toast(`Stok ${bookName(D, b)} tak cukup (baki ${st ? st.balance : 0}, perlu ${need[b]}). Tambah stok dulu di tab Stok.`); return -1; } }
+    const recs = items.map(e => { const { s, r } = pend.get(e.ik); return { id: 'i' + L.hash(e.ik).toString(36), studentKey: s.key, studentName: s.name, classKey: r.classKey, className: r.className, role: r.role, bookId: r.bookId, bookName: bookName(D, r.bookId), date: e.date || today(), by: (e.by || '').trim(), ts: Date.now() }; });
+    recs.forEach(i => upsert(S.issues, i)); render();
+    await putMany('issues', recs);
+    return recs.length;
+  }
+  async function doIssue() {
+    const D = derive(); const pend = allPending(D); const items = [...S.sel].filter(k => pend.has(k));
+    S.sel.clear();
+    if (!items.length) { render(); return; }
+    const date = S.date || today(); const n = await recordIssues(items.map(ik => ({ ik, date, by: S.by })));
+    if (n < 0) items.forEach(k => S.sel.add(k));
+    if (n > 0) toast(n + ' buku direkod pada ' + fmt(date)); else render();
+  }
+
+  // ---------- Cikgu ----------
+  function vCikgu(D) {
+    const f = S.f; const ts = S.teachers.slice().sort((x, y) => x.name.localeCompare(y.name));
+    const act = ts.filter(t => t.active !== false);
+    const given = new Map(); S.issues.forEach(i => { if (i.teacherId) given.set(i.teacherId, (given.get(i.teacherId) || 0) + (Number(i.qty) || 1)); });
+    const bopts = ['latihan', 'tulis', 'laporan'].map(k => `<optgroup label="${KIND[k]}">` + S.cfg.books.filter(b => b.kind === k).map(b => { const r = D.stockMap.get(b.id); return `<option value="${esc(b.id)}" ${f.cgb === b.id ? 'selected' : ''}>${esc(b.name)} (baki ${r ? r.balance : 0})</option>`; }).join('') + '</optgroup>').join('');
+    let h = `<div class="card"><h2>Beri buku kepada cikgu</h2>`;
+    if (!act.length) h += '<p class="mut">Belum ada senarai cikgu. Tambah atau import nama cikgu di bawah dahulu.</p>';
+    else h += `<div class="row"><select id="cgt" class="grow"><option value="">— pilih cikgu —</option>${act.map(t => `<option value="${esc(t.id)}" ${f.cgt === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select><input type="date" id="cgd" value="${esc(f.cgd || today())}"></div>
+      <div class="row"><select id="cgb" class="grow"><option value="">— pilih buku —</option>${bopts}</select><label>Bilangan <input type="number" id="cgq" min="1" value="${esc(f.cgq || 1)}" style="width:90px"></label></div>
+      <div class="row"><input id="cgy" class="grow" placeholder="Diberi oleh (pilihan)" value="${esc(f.cgy || '')}"><button class="pri" data-act="cgrecord">Rekod</button></div>`;
+    h += '</div>';
+    h += `<div class="card"><h2>Senarai cikgu (${ts.length})</h2>
+      <div class="row"><input id="tname" class="grow" placeholder="Nama cikgu"><button data-act="tadd">Tambah</button></div>
+      <div class="row"><input type="file" id="tchfile" accept=".xlsx,.xls,.csv,.tsv,.txt"> <button data-act="tpastebox">Tampal senarai nama</button></div>`;
+    if (f.tpaste) h += `<textarea id="tpaste" placeholder="Satu nama setiap baris"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-act="tbulk">Tambah semua</button></div>`;
+    if (ts.length) h += `<div class="scroll"><table><tr><th>Nama cikgu</th><th class="n">Buku diterima</th><th></th></tr>${ts.map(t => `<tr><td>${esc(t.name)}${t.active === false ? ' <span class="tag warn">Tidak aktif</span>' : ''}</td><td class="n">${given.get(t.id) || 0}</td><td>${given.get(t.id) ? `<button class="sm" data-act="ttoggle" data-id="${esc(t.id)}">${t.active === false ? 'Aktifkan' : 'Nyahaktif'}</button>` : `<button class="sm red" data-act="tdel" data-id="${esc(t.id)}">Padam</button>`}</td></tr>`).join('')}</table></div>`;
+    h += '</div>';
+    const recs = S.issues.filter(i => i.teacherId).sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.ts - x.ts).slice(0, 20);
+    h += `<div class="card"><h2>Rekod terkini kepada cikgu</h2>${recs.length ? `<div class="scroll"><table><tr><th>Tarikh</th><th>Cikgu</th><th>Buku</th><th class="n">Bil.</th><th>Diberi oleh</th><th></th></tr>${recs.map(i => `<tr><td>${fmt(i.date)}</td><td>${esc(i.teacherName || i.studentName)}</td><td>${esc(i.bookName)}</td><td class="n">${Number(i.qty) || 1}</td><td class="small">${esc(i.by || '')}</td><td><button class="sm red" data-act="undo" data-id="${esc(i.id)}">Batal</button></td></tr>`).join('')}</table></div>` : '<p class="mut">Tiada rekod lagi.</p>'}</div>`;
+    return h;
+  }
+  async function addTeachers(names) {
+    const have = new Set(S.teachers.map(t => L.norm(t.name))); let n = 0, skip = 0;
+    for (const raw of names) { const name = String(raw || '').replace(/\s+/g, ' ').trim(); if (!name || name.length < 2) continue; const k = L.norm(name); if (have.has(k)) { skip++; continue; } have.add(k); S.teachers.push({ id: 't' + uid(), name, active: true }); n++; }
+    if (n) await saveTeachers();
+    return { n, skip };
+  }
+  async function readTeacherFile(f) {
+    let rows;
+    try {
+      if (/\.(xlsx|xls)$/i.test(f.name)) { await loadXLSX(); const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }); }
+      else rows = L.parseDelimited(await f.text());
+    } catch (e) { toast('Fail tidak dapat dibaca.'); return; }
+    if (!rows || !rows.length) { toast('Fail kosong.'); return; }
+    const hi = (rows[0] || []).findIndex(c => /nama|name|cikgu|guru|tutor|teacher/i.test(String(c)));
+    const col = hi >= 0 ? hi : 0; const body = hi >= 0 ? rows.slice(1) : rows;
+    const r = await addTeachers(body.map(x => x[col])); render();
+    toast(r.n + ' cikgu ditambah' + (r.skip ? '; ' + r.skip + ' dilangkau (sudah ada)' : ''));
+  }
+
+  // ---------- Stok ----------
+  function vStok(D) {
+    const all = S.f.stokall; const rows = D.stock.rows.filter(r => (all || r.used) && (!S.f.stl || r.book.level === S.f.stl));
+    let h = `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Stok buku</h2><select id="stl" class="sm">${optList(LEVELS, S.f.stl, 'Semua tahap')}</select><button class="pri sm" data-act="newbook">+ Tambah buku</button><label class="chk"><input type="checkbox" id="stokall" ${all ? 'checked' : ''}> Tunjuk semua buku</label></div>`;
+    if (!rows.length) h += '<p class="mut">Belum ada buku digunakan. Import pelajar dahulu atau tetapkan buku di Tetapan.</p>';
+    else h += `<div class="scroll"><table><tr><th>Buku</th><th>Jenis</th><th class="n">Stok masuk</th><th class="n">Diagih</th><th class="n">Baki</th><th class="n">Belum agih</th><th class="n">Kurang</th><th class="n">Cadangan beli</th><th>Status</th><th></th></tr>` +
+      rows.map(r => `<tr><td>${thumb(r.book, 40)} ${esc(r.book.name)}${(r.book.level || r.book.subject || r.book.publisher) ? '<div class="mut" style="font-size:12px">' + esc([r.book.level, r.book.subject, r.book.publisher].filter(Boolean).join(' · ')) + '</div>' : ''}</td><td class="mut">${KIND[r.book.kind] || r.book.kind}</td><td class="n">${r.inn}</td><td class="n">${r.out}</td><td class="n"><b>${r.balance}</b></td><td class="n">${r.demand}</td><td class="n">${r.shortage || ''}</td><td class="n">${r.suggest || ''}</td><td>${statusTag(r)}</td><td style="white-space:nowrap"><button class="sm" data-act="addstock" data-id="${esc(r.book.id)}">+ Stok</button> <button class="sm" data-act="moves" data-id="${esc(r.book.id)}">Sejarah</button></td></tr>`).join('') + '</table></div>' +
+      '<p class="mut small">Baki = stok masuk − diagih. Kurang = belum agih − baki. Cadangan beli = kurang + stok minimum (ditetapkan di Tetapan).</p>';
+    return h + '</div>';
+  }
+  function newBookModal(msg) {
+    const f = S.nb || {};
+    modal(`<h2>Tambah buku</h2>${msg ? `<div class="banner">${esc(msg)}</div>` : ''}
+      <div class="row"><input id="nbname" class="grow" placeholder="Nama buku" value="${esc(f.name || '')}"></div>
+      <div class="row"><input id="nbpub" class="grow" placeholder="Penerbit" value="${esc(f.pub || '')}"><input id="nbqty" type="number" min="0" placeholder="Bilangan" style="width:110px" value="${esc(f.qty || '')}"></div>
+      <div class="row"><label class="btn sm" style="cursor:pointer">Gambar buku<input type="file" accept="image/*" data-act="nbimg" style="display:none"></label>${f.img ? `<img src="${f.img}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"> <button class="sm" data-act="nbimgdel">Buang</button>` : '<span class="mut small">Pilihan. Boleh tambah kemudian di Tetapan.</span>'}</div>
+      <div class="row"><select id="nblevel" class="grow">${optList(LEVELS, f.level, '— tahap / darjah —')}</select><select id="nbsubj" class="grow">${optList(SUBJ, f.subj, '— subjek —')}</select></div>
+      <div class="row"><select id="nbkind"><option value="latihan">Buku latihan</option><option value="tulis" ${f.kind === 'tulis' ? 'selected' : ''}>Buku tulis</option><option value="laporan" ${f.kind === 'laporan' ? 'selected' : ''}>Buku laporan</option></select><label class="chk"><input type="checkbox" id="nblink" ${f.link === false ? '' : 'checked'}> Jadikan buku ini untuk kelas tahap &amp; subjek tersebut</label></div>
+      <div class="row"><span class="mut small">Bilangan direkod sebagai stok awal.</span></div>
+      <div class="row"><button class="pri" data-act="nbsave">Tambah</button><button data-act="close">Batal</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <b>Atau tambah banyak sekali gus</b>
+      <p class="mut small" style="margin:4px 0 6px">Satu buku setiap baris: <i>Nama buku | Penerbit | Tahap | Subjek | Bilangan</i> (Tahap dan Subjek boleh ditinggalkan). Contoh: <i>Pintar Sains | Penerbit Fajar | Tahun 4 | Sains | 30</i>. Boleh tampal terus dari Excel. Jenis ikut pilihan di atas.</p>
+      <textarea id="nbbulk" placeholder="Pintar Sains | Penerbit Fajar | Tahun 4 | Sains | 30">${esc(f.bulk || '')}</textarea>
+      <div class="row" style="margin-top:8px"><button data-act="nbbulksave">Tambah semua</button></div>`);
+  }
+  async function addBooks(list, kind) {
+    const have = new Set(S.cfg.books.map(b => L.norm(b.name))); let n = 0; const skip = []; const moves = []; const imgs = []; const linked = new Set();
+    for (const it of list) {
+      const name = (it.name || '').trim(); if (!name) continue;
+      if (have.has(L.norm(name))) { skip.push(name); continue; }
+      have.add(L.norm(name));
+      const b = { id: 'b' + uid(), name, kind, min: 10, publisher: (it.pub || '').trim(), level: it.level || '', subject: it.subj || '' };
+      S.cfg.books.push(b); n++; if (it.link !== false && it.subj && (kind === 'latihan' || kind === 'tulis')) classesFor(it.subj, it.level).forEach(c => { if (kind === 'latihan') c.exercise = b.id; else c.notebook = b.id; c.guessed = false; linked.add(c.id); }); if (it.img) { S.img[b.id] = it.img; imgs.push({ id: 'img-' + b.id, v: it.img }); }
+      if (it.qty > 0) moves.push({ id: 'm' + uid(), bookId: b.id, qty: it.qty, date: today(), note: 'Stok awal', ts: Date.now() });
+    }
+    if (n) { await saveCfg(); for (const m of moves) { S.moves.push(m); } if (imgs.length) await putMany('config', imgs); if (moves.length) await putMany('moves', moves); S.f.stokall = true; S.tab = 'stok'; }
+    return { n, skip, linked: linked.size };
+  }
+  function addStockModal(id) {
+    const D = derive(); const b = D.bookMap.get(id); const first = !S.moves.some(m => m.bookId === id);
+    modal(`<h2>Tambah stok: ${esc(b.name)}</h2>
+      <div class="row"><label>Bilangan <input type="number" id="msq" style="width:110px" autofocus></label><label>Tarikh <input type="date" id="msd" value="${today()}"></label></div>
+      <div class="row"><input id="msn" class="grow" value="${first ? 'Stok awal' : 'Pembelian'}" placeholder="Catatan"></div>
+      <p class="mut small">Guna nombor negatif untuk pelarasan (rosak/hilang).</p>
+      <div class="row"><button class="pri" data-act="savestock" data-id="${esc(id)}">Simpan</button><button data-act="close">Batal</button></div>`);
+  }
+  function movesModal(id) {
+    S.mb = id;
+    const D = derive(); const b = D.bookMap.get(id); const ms = S.moves.filter(m => m.bookId === id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
+    modal(`<h2>Sejarah stok: ${esc(b.name)}</h2>` + (ms.length ? `<table>${ms.map(m => `<tr><td>${fmt(m.date)}</td><td class="n"><b>${m.qty > 0 ? '+' : ''}${m.qty}</b></td><td>${esc(m.note)}</td><td><button class="sm red" data-act="delmove" data-id="${esc(m.id)}">Padam</button></td></tr>`).join('')}</table>` : '<p class="mut">Tiada rekod.</p>') + '<div class="row"><button data-act="close">Tutup</button></div>');
+  }
+
+  // ---------- Pelajar ----------
+  function vPelajar(D) {
+    let h = `<div class="card"><h2>Import senarai pelajar</h2>
+      <p class="mut small" style="margin-top:0">Muat naik fail eksport (.xlsx / .csv) atau tampal data. Boleh diimport berkali-kali: pelajar yang sudah ada tidak akan diduplikasi, rekod agihan kekal, hanya pelajar baru dan kelas baru ditambah.</p>
+      <div class="row"><input type="file" id="impfile" accept=".xlsx,.xls,.csv,.tsv,.txt"> <button data-act="pastebox">Tampal data</button></div>`;
+    if (S.f.paste) h += `<textarea id="imptext" placeholder="Tampal jadual (termasuk baris tajuk) di sini"></textarea><div class="row"><button data-act="readpaste">Baca data</button></div>`;
+    if (S.imp) h += impPanel(D);
+    h += '</div>';
+    const q = L.norm(S.f.stq || ''); const cf = S.f.stc || '';
+    const classes = [...D.idx.values()].sort((a, b) => a.name.localeCompare(b.name));
+    const list = S.students.filter(s => (S.f.stinact ? true : s.active !== false) && (!q || s.nameKey.includes(q)) && (!cf || (s.classes || []).some(c => L.canonClass(c).key === cf))).sort((a, b) => a.name.localeCompare(b.name));
+    const prog = s => { let need = 0, got = 0; L.requirements(s, D.idx).forEach(r => { if (!r.bookId || r.bookId === 'none') return; need++; if (D.issued.has(L.issueKey(s.key, r.classKey, r.role))) got++; }); return [got, need]; };
+    h += `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Senarai pelajar (${S.students.filter(s => s.active !== false).length} aktif)</h2>
+      <select id="stc"><option value="">Semua kelas</option>${classes.map(c => `<option value="${esc(c.key)}" ${cf === c.key ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+      <input id="stq" placeholder="Cari nama…" value="${esc(S.f.stq || '')}"><label class="chk"><input type="checkbox" id="stinact" ${S.f.stinact ? 'checked' : ''}> Termasuk tidak aktif</label></div>`;
+    if (!list.length) h += '<p class="mut">Tiada pelajar.</p>';
+    else h += `<div class="scroll"><table><tr><th>Nama</th><th>Kelas</th><th class="n">Buku diterima</th><th></th></tr>${list.slice(0, 300).map(s => { const [g, n] = prog(s); return `<tr><td>${esc(s.name)}${s.active === false ? ' <span class="tag bad">tidak aktif</span>' : ''}</td><td class="small">${esc((s.classes || []).join(', '))}</td><td class="n">${g}/${n}</td><td><button class="sm" data-act="toggleactive" data-id="${esc(s.id)}">${s.active === false ? 'Aktifkan' : 'Nyahaktif'}</button></td></tr>`; }).join('')}</table></div>` + (list.length > 300 ? '<p class="mut small">Menunjukkan 300 pertama. Guna carian.</p>' : '');
+    return h + '</div>';
+  }
+  function impCompute() {
+    const I = S.imp; const rows = I.sheets[I.sheet] || []; const data = rows.slice(1);
+    const m = I.map; if (m.name < 0) return { g: null };
+    const g = L.groupRows(data, m, I.sep);
+    let inactive = null;
+    if (I.sync) {
+      inactive = new Set();
+      for (const sn in I.sheets) {
+        const hs = (I.sheets[sn][0] || []).map(x => L.norm(x)); const ni = hs.findIndex(x => /^(student name|name|nama)$/.test(x)); const si = hs.findIndex(x => x === 'status');
+        if (ni >= 0 && si >= 0 && sn !== I.sheet) I.sheets[sn].slice(1).forEach(r => { if (/inactive|tidak aktif/.test(L.norm(r[si]))) inactive.add(L.norm(r[ni])); });
+      }
+    }
+    const plan = L.planImport(g.students, S.students, S.cfg.classes, I.replace, inactive && inactive.size ? inactive : null);
+    return { g, plan, hasStatusSheet: I.sync && inactive != null };
+  }
+  function impPanel(D) {
+    const I = S.imp; const names = Object.keys(I.sheets); const headers = (I.sheets[I.sheet] || [])[0] || [];
+    const colSel = (id, val, opt) => `<select id="${id}">${opt ? '<option value="-1">(tiada)</option>' : ''}${headers.map((x, i) => `<option value="${i}" ${val === i ? 'selected' : ''}>${esc(x || 'Lajur ' + (i + 1))}</option>`).join('')}</select>`;
+    let h = `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><b>${esc(I.fileName)}</b>`;
+    if (names.length > 1) h += `<div class="row" style="margin-top:8px"><label>Tab yang digunakan: <select id="impsheet">${names.map(n => `<option ${n === I.sheet ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>`;
+    h += `<div class="row" style="margin-top:8px"><label>Nama pelajar ${colSel('impname', I.map.name)}</label><label>Kelas ${colSel('impcls', I.map.cls, true)}</label><label>No. KP/ID (pilihan) ${colSel('impid', I.map.id, true)}</label>
+      <label>Kelas dipisahkan dengan <select id="impsep"><option value="comma" ${I.sep === 'comma' ? 'selected' : ''}>koma ( , )</option><option value="auto" ${I.sep === 'auto' ? 'selected' : ''}>titik koma / baris baru</option><option value="none" ${I.sep === 'none' ? 'selected' : ''}>satu kelas sahaja</option></select></label></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="impreplace" ${I.replace ? 'checked' : ''}> Gantikan senarai kelas pelajar dengan fail ini (buang kelas yang tiada dalam fail)</label></div>`;
+    if (names.length > 1) h += `<div class="row"><label class="chk"><input type="checkbox" id="impsync" ${I.sync ? 'checked' : ''}> Nyahaktifkan pelajar berstatus “inactive” dalam tab lain (jika ada)</label></div>`;
+    const c = impCompute();
+    if (!c.g) return h + '<p class="mut">Pilih lajur Nama pelajar.</p></div>';
+    const p = c.plan; const stChg = p.update.filter(u => u.statusChange).length;
+    h += `<div class="banner" style="background:var(--pri2);color:var(--ink)"><b>${c.g.students.length}</b> pelajar unik dalam fail (${c.g.rowsRead} baris${c.g.dupRows ? `, ${c.g.dupRows} baris pendua digabung` : ''}${c.g.skipped ? `, ${c.g.skipped} baris tanpa nama diabaikan` : ''}).<br>
+      Baru: <b>${p.add.length}</b> · Sudah ada, tiada perubahan: <b>${p.same.length}</b> · Sudah ada, kelas/status dikemas kini: <b>${p.update.length}</b>${stChg ? ` (${stChg} tukar status)` : ''}<br>
+      Kelas baru akan dibina: <b>${p.newClasses.length}</b></div>`;
+    h += `<div class="row"><button class="pri" data-act="doimport" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Mengimport…' : 'Import sekarang'}</button><button data-act="cancelimp">Batal</button></div></div>`;
+    return h;
+  }
+  function setSheet(name) {
+    const I = S.imp; I.sheet = name; const rows = I.sheets[name] || [];
+    I.map = L.guessColumns(rows[0] || []);
+    const hc = I.map.cls >= 0 ? L.norm(rows[0][I.map.cls]) : '';
+    I.sep = /lesson/.test(hc) ? 'comma' : 'auto';
+    if (I.map.cls >= 0 && I.sep === 'auto') { const v = rows.slice(1, 40).map(r => String(r[I.map.cls] || '')); if (v.some(x => x.includes(','))) I.sep = 'comma'; }
+  }
+  function loadImp(sheets, fileName) {
+    const clean_ = {}; for (const n in sheets) { const r = sheets[n].filter(x => x.some(c => String(c).trim() !== '')); if (r.length > 1) clean_[n] = r; }
+    if (!Object.keys(clean_).length) { toast('Tiada data dijumpai dalam fail.'); return; }
+    S.imp = { sheets: clean_, fileName, replace: false, sync: true };
+    setSheet(Object.keys(clean_).find(n => /enrol/i.test(n)) || Object.keys(clean_)[0]);
+    S.f.paste = false; render();
+  }
+  function loadXLSX() {
+    return new Promise((res, rej) => {
+      if (window.XLSX) return res();
+      const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = () => res(); s.onerror = () => rej(new Error('Pustaka Excel gagal dimuat')); document.head.appendChild(s);
+    });
+  }
+  async function readFile(f) {
+    try {
+      if (/\.xlsx?$/i.test(f.name)) {
+        await loadXLSX(); const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); const sheets = {};
+        wb.SheetNames.forEach(n => { sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }); });
+        loadImp(sheets, f.name);
+      } else loadImp({ Fail: L.parseDelimited(await f.text()) }, f.name);
+    } catch (e) { toast('Gagal baca fail: ' + e.message + '. Cuba simpan sebagai .csv.'); }
+  }
+  async function doImport() {
+    if (S.busy) return; const c = impCompute(); if (!c.g) return; const p = c.plan; S.busy = true; render();
+    try {
+      // kelas baru + buku ikut tekaan
+      p.newClasses.forEach(nc => {
+        const g = L.guessClass(nc.name); const R = S.cfg.rules;
+        let ex = null, nb = null;
+        if (g.latihan && g.latihanName) { let b = S.cfg.books.find(x => x.kind === 'latihan' && L.norm(x.name) === L.norm(g.latihanName)); if (!b) { b = { id: 'b' + uid(), name: g.latihanName, kind: 'latihan', min: 10 }; S.cfg.books.push(b); } ex = b.id; }
+        if (g.tulis) nb = g.tulis === 'none' ? 'none' : R[g.tulis] || null;
+        const lp = g.laporan ? (R.laporan || null) : null;
+        S.cfg.classes.push({ id: 'c' + uid(), key: nc.key, name: nc.name, exercise: ex, notebook: nb, laporan: lp, guessed: !!(g.guessed || (!g.latihan && !g.tulis)) || g.tulis === null });
+      });
+      if (p.newClasses.length) await saveCfg();
+      const writes = [];
+      p.add.forEach(s => writes.push({ id: L.docId(s.key), key: s.key, name: s.name, nameKey: s.nameKey, ic: s.ic || '', classes: s.classes, active: !s.inactive, createdAt: Date.now() }));
+      p.update.forEach(u => writes.push(Object.assign({}, u.existing, { classes: u.classes, ic: u.ic, active: u.active })));
+      writes.forEach(w => upsert(S.students, w));
+      for (let i = 0; i < writes.length; i += 400) await putMany('students', writes.slice(i, i + 400));
+      toast(`Siap: ${p.add.length} pelajar baru, ${p.update.length} dikemas kini, ${p.same.length} tiada perubahan, ${p.newClasses.length} kelas baru.`);
+      S.imp = null;
+    } catch (e) { fail(e); }
+    S.busy = false; render();
+  }
+
+  // ---------- Rekod ----------
+  function vRekod(D) {
+    const q = L.norm(S.f.rq || ''); const list = S.issues.filter(i => !q || L.norm(i.studentName + ' ' + i.className + ' ' + i.bookName).includes(q)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
+    let h = `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Rekod agihan (${S.issues.length})</h2><input id="rq" placeholder="Cari pelajar / kelas / buku…" value="${esc(S.f.rq || '')}"><button data-act="copylog">Salin (untuk Excel)</button></div>`;
+    if (!list.length) h += '<p class="mut">Tiada rekod.</p>';
+    else h += `<div class="scroll"><table><tr><th>Tarikh</th><th>Pelajar</th><th>Kelas</th><th>Buku</th><th>Diberi oleh</th><th></th></tr>${list.slice(0, 300).map(i => `<tr><td>${fmt(i.date)}</td><td>${esc(i.studentName)}</td><td>${esc(i.className)}</td><td>${esc(i.bookName)}</td><td class="small">${esc(i.by || '')}</td><td><button class="sm red" data-act="undo" data-id="${esc(i.id)}">Batal</button></td></tr>`).join('')}</table></div>` + (list.length > 300 ? '<p class="mut small">Menunjukkan 300 terkini.</p>' : '');
+    return h + '</div>';
+  }
+
+  // ---------- Tetapan ----------
+  function vTetapan(D) {
+    const R = S.cfg.rules; const q = L.norm(S.f.tcq || ''); const only = S.f.tconly;
+    const usedBooks = new Set(); S.cfg.classes.forEach(c => { usedBooks.add(c.exercise); usedBooks.add(c.notebook); });
+    const stuInClass = c => S.students.some(s => (s.classes || []).some(x => L.canonClass(x).key === c.key));
+    let h = `<div class="card"><h2>Peraturan buku tulis automatik</h2><p class="mut small" style="margin-top:0">Digunakan semasa kelas baru dibina dari import: subjek BM / English / Sains / Sejarah = garis; Matematik = petak (Tahun 1 &amp; 2 petak besar).</p>
+      <div class="row"><label>Garis <select data-act="rule" data-r="garis">${bookOpts('tulis', R.garis)}</select></label><label>Petak <select data-act="rule" data-r="petak">${bookOpts('tulis', R.petak)}</select></label><label>Petak besar <select data-act="rule" data-r="petakBesar">${bookOpts('tulis', R.petakBesar)}</select></label><label>Buku laporan (Membaca) <select data-act="rule" data-r="laporan">${bookOpts('laporan', R.laporan)}</select></label></div></div>`;
+    h += `<div class="card"><h2>Kelas &amp; buku</h2><div class="row"><input id="tcq" placeholder="Cari kelas…" value="${esc(S.f.tcq || '')}"><label class="chk"><input type="checkbox" id="tconly" ${only ? 'checked' : ''}> Hanya yang perlu disemak / belum lengkap</label></div>`;
+    const cls = S.cfg.classes.filter(c => (!q || L.norm(c.name).includes(q)) && (!only || c.guessed || !c.exercise || !c.notebook)).sort((a, b) => a.name.localeCompare(b.name));
+    if (!cls.length) h += '<p class="mut">Tiada kelas. Kelas dibina automatik bila import pelajar.</p>';
+    else h += `<div class="scroll"><table><tr><th>Kelas</th><th>Buku latihan</th><th>Buku tulis</th><th>Buku laporan</th><th></th></tr>${cls.map(c => `<tr><td><input data-act="cname" data-id="${esc(c.id)}" value="${esc(c.name)}" style="width:100%;min-width:180px">${c.guessed ? '<div class="small" style="color:var(--warn)">Tekaan, sila semak</div>' : ''}</td>
+      <td><select data-act="cex" data-id="${esc(c.id)}"><option value="" ${!c.exercise ? 'selected' : ''}>— belum ditetapkan —</option><option value="none" ${c.exercise === 'none' ? 'selected' : ''}>Tiada</option>${bookOpts('latihan', c.exercise)}</select></td>
+      <td><select data-act="cnb" data-id="${esc(c.id)}"><option value="" ${!c.notebook ? 'selected' : ''}>— belum ditetapkan —</option><option value="none" ${c.notebook === 'none' ? 'selected' : ''}>Tiada buku tulis</option>${bookOpts('tulis', c.notebook)}</select></td>
+      <td><select data-act="clp" data-id="${esc(c.id)}"><option value="">Tiada</option>${bookOpts('laporan', c.laporan)}</select></td>
+      <td>${stuInClass(c) ? '' : `<button class="sm red" data-act="delclass" data-id="${esc(c.id)}">Padam</button>`}</td></tr>`).join('')}</table></div>`;
+    h += `<div class="row" style="margin-top:10px"><input id="newclass" placeholder="Tambah kelas secara manual" class="grow"><button data-act="addclass">Tambah kelas</button></div></div>`;
+    h += `<div class="card"><h2>Senarai buku</h2><div class="scroll"><table><tr><th>Gambar</th><th>Nama buku</th><th>Penerbit</th><th>Tahap</th><th>Subjek</th><th>Jenis</th><th class="n">Stok minimum</th><th></th></tr>${S.cfg.books.map(b => {
+      const st = D.stockMap.get(b.id); const inUse = usedBooks.has(b.id) || (st && (st.inn || st.out));
+      return `<tr><td style="white-space:nowrap">${thumb(b, 44)}<label class="sm btnlike" style="cursor:pointer;display:inline-block;margin-left:4px">${S.img[b.id] ? 'Tukar' : 'Pilih'}<input type="file" accept="image/*" data-act="bimg" data-id="${esc(b.id)}" style="display:none"></label>${S.img[b.id] ? ` <button class="sm" data-act="bimgdel" data-id="${esc(b.id)}">Buang</button>` : ''}</td><td><input data-act="bname" data-id="${esc(b.id)}" value="${esc(b.name)}" style="width:100%;min-width:180px"></td><td><input data-act="bpub" data-id="${esc(b.id)}" value="${esc(b.publisher || '')}" placeholder="Penerbit" style="width:100%;min-width:130px"></td><td><select data-act="blvl" data-id="${esc(b.id)}">${optList(LEVELS, b.level, '—')}</select></td><td><select data-act="bsubj" data-id="${esc(b.id)}">${optList(SUBJ, b.subject, '—')}</select></td><td>${KIND[b.kind] || b.kind}</td><td class="n"><input type="number" min="0" data-act="bmin" data-id="${esc(b.id)}" value="${b.min}" style="width:80px"></td><td>${inUse ? '' : `<button class="sm red" data-act="delbook" data-id="${esc(b.id)}">Padam</button>`}</td></tr>`;
+    }).join('')}</table></div>
+      <div class="row" style="margin-top:10px"><button class="pri" data-act="newbook">+ Tambah buku</button></div></div>`;
+    return h;
+  }
+
+  // ---------- Dari WhatsApp ----------
+  const TEMPLATE = 'Nama pelajar:\nKelas:\nBuku diberi:\nTarikh:\nTutor:';
+  const EXAMPLE = 'Nama pelajar: Ayden, Siti Nur\nKelas: Tahun 4 Sains\nBuku diberi: latihan dan buku garis\nTarikh: 21/11/2026\nTutor: Cikgu Aina';
+  const ROLE_LABEL = { latihan: 'Latihan', tulis: 'Tulis', laporan: 'Laporan' };
+  function waItems(row, D) {
+    const s = S.students.find(x => x.id === row.sid); if (!s) return [];
+    return L.requirements(s, D.idx).filter(r => r.bookId && r.bookId !== 'none').map(r => { const ik = L.issueKey(s.key, r.classKey, r.role); return { ik, r, done: D.issued.has(ik) }; });
+  }
+  function waDefaults(row, D) {
+    row.tick = new Set(); row.warn = [];
+    if (!S.students.some(x => x.id === row.sid)) return;
+    const items = waItems(row, D); const classKeys = [...new Set(items.map(i => i.r.classKey))];
+    const roles = row.roles || new Set(['latihan', 'tulis']);
+    let keys = row.classKeys && row.classKeys.length ? new Set(row.classKeys) : null;
+    if (keys && !items.some(i => keys.has(i.r.classKey))) { row.warn.push('Pelajar ini tidak berdaftar dalam kelas yang ditulis tutor' + (row.p.rawClass && !row.p.freeform ? ' ("' + row.p.rawClass + '")' : '') + '. Tandakan buku yang betul.'); keys = null; }
+    else if (!keys && classKeys.length === 1) keys = new Set(classKeys);
+    if (!keys) { if (!row.warn.length) row.warn.push('Kelas tidak dapat dikesan. Tandakan buku yang betul.'); return; }
+    const cand = items.filter(i => roles.has(i.r.role) && (keys.has(i.r.classKey) || i.r.role === 'laporan')); // laporan: satu bagi setiap pelajar, tak kira kelas
+    cand.forEach(i => { if (!i.done) row.tick.add(i.ik); });
+    if (!cand.length) row.warn.push('Tiada buku jenis itu bagi kelas berkenaan. Tandakan buku yang betul.');
+    else if (!row.tick.size) row.warn.push('Buku yang disebut sudah direkod sebelum ini.');
+    if (row.hint) cand.forEach(i => { if (i.r.role === 'tulis' && !L.norm(bookName(D, i.r.bookId)).includes(row.hint)) row.warn.push('Tutor tulis "' + row.hint + '" tetapi tetapan kelas ialah ' + bookName(D, i.r.bookId) + '.'); });
+  }
+  function waParse() {
+    const D = derive(); const active = S.students.filter(s => s.active !== false);
+    const parsed = L.parseWhatsApp(S.wa.text, new Date());
+    S.wa.rows = parsed.rows.map((p, i) => {
+      const classKeys = L.matchClasses(L.classHints(p.rawClass || ''), S.cfg.classes);
+      const cands = L.matchStudents(p.rawName, active, new Set(classKeys));
+      const dec = L.decide(cands); const dr = L.detectRoles(p.rawBooks || '');
+      const row = { i, p, classKeys, cands, auto: dec.state === 'auto', sid: dec.state === 'auto' ? dec.top.student.id : '', roles: dr.roles, hint: dr.hint, date: p.date || today(), by: p.by || '', include: true, tick: new Set(), warn: [] };
+      waDefaults(row, D); return row;
+    });
+    render();
+  }
+  function vWa(D) {
+    let h = `<div class="card"><h2>Templat untuk tutor</h2><p class="mut small" style="margin-top:0">Hantar templat ini kepada tutor. Tutor salin, isi dan hantar kepada admin melalui WhatsApp. Beberapa nama boleh ditulis sekali (asing dengan koma atau baris baru). Nama pendek pun boleh.</p>
+      <pre class="tpl">${esc(TEMPLATE)}</pre><div class="row"><button data-act="copytpl">Salin templat</button></div>
+      <details><summary class="small mut" style="cursor:pointer">Contoh mesej yang boleh dibaca sistem</summary><pre class="tpl">${esc(EXAMPLE)}</pre></details></div>
+      <div class="card"><h2>Tampal mesej WhatsApp</h2><textarea id="watext" placeholder="Tampal satu atau banyak mesej tutor di sini (boleh terus salin daripada WhatsApp)…">${esc(S.wa.text)}</textarea>
+      <div class="row" style="margin:10px 0 0"><button class="pri" data-act="waparse">Baca mesej</button><button data-act="waclear">Kosongkan</button></div></div>`;
+    if (S.wa.rows) h += waReview(D);
+    return h;
+  }
+  function waReview(D) {
+    const rows = S.wa.rows;
+    if (!rows.length) return '<div class="card"><p class="mut">Tiada rekod dapat dikesan. Pastikan mesej ada baris “Nama pelajar:” dan “Kelas:”.</p></div>';
+    const act = S.students.filter(s => s.active !== false);
+    let h = `<datalist id="allnames">${act.map(s => `<option value="${esc(s.name)}"></option>`).join('')}</datalist>`;
+    let total = 0;
+    h += rows.map(row => {
+      if (row.include) total += row.tick.size;
+      const cands = row.cands.map(c => c.student); const cur = S.students.find(x => x.id === row.sid);
+      if (cur && !cands.some(x => x.id === cur.id)) cands.unshift(cur);
+      const tag = !row.sid ? '<span class="tag warn">Pilih nama</span>' : row.auto && row.cands[0] && row.cands[0].student.id === row.sid ? '<span class="tag ok">Nama dipadan</span>' : '<span class="tag ok">Dipilih</span>';
+      const opts = `<option value="" ${row.sid ? '' : 'selected'}>— pilih nama penuh —</option>` + cands.map(x => `<option value="${esc(x.id)}" ${row.sid === x.id ? 'selected' : ''}>${esc(x.name)} (${esc((x.classes || []).slice(0, 2).join(', '))}${(x.classes || []).length > 2 ? '…' : ''})</option>`).join('');
+      const items = waItems(row, D); const byClass = new Map(); items.forEach(it => { if (!byClass.has(it.r.classKey)) byClass.set(it.r.classKey, []); byClass.get(it.r.classKey).push(it); });
+      const itemHtml = [...byClass.values()].map(list => `<div class="small" style="margin:3px 0"><b>${esc(list[0].r.className)}</b>: ${list.map(it => it.done ? `<span class="done">✓ ${ROLE_LABEL[it.r.role]} sudah diberi</span>` : `<label class="chk" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-act="watick" data-i="${row.i}" data-k="${esc(it.ik)}" ${row.tick.has(it.ik) ? 'checked' : ''}> ${ROLE_LABEL[it.r.role]}: ${esc(bookName(D, it.r.bookId))}</label>`).join('')}</div>`).join('');
+      const said = row.p.freeform ? '' : `<div class="mut small">Tutor tulis: kelas “${esc(row.p.rawClass || '—')}”, buku “${esc(row.p.rawBooks || '—')}”</div>`;
+      return `<div class="card" style="${row.include ? '' : 'opacity:.55'}"><div class="row" style="margin-bottom:6px"><label class="chk"><input type="checkbox" data-act="wainc" data-i="${row.i}" ${row.include ? 'checked' : ''}> <b>“${esc(row.p.rawName)}”</b></label>${tag}</div>${said}
+        <div class="row" style="margin-top:8px"><select data-act="wapick" data-i="${row.i}" class="grow">${opts}</select><input data-act="wafind" data-i="${row.i}" list="allnames" placeholder="atau cari nama penuh…" style="width:220px"></div>
+        ${itemHtml || (row.sid ? '<p class="mut small">Pelajar ini tiada buku yang perlu diberi.</p>' : '')}
+        ${row.warn.map(w => `<div class="small" style="color:var(--warn)">⚠ ${esc(w)}</div>`).join('')}
+        <div class="row" style="margin:8px 0 0"><label class="small">Tarikh <input type="date" data-act="wadate" data-i="${row.i}" value="${esc(row.date)}"></label><label class="small">Diberi oleh <input data-act="waby" data-i="${row.i}" value="${esc(row.by)}" style="width:170px"></label></div></div>`;
+    }).join('');
+    h += `<div class="bar"><b>${total}</b> buku akan direkod<button class="pri" data-act="warecord" ${total ? '' : 'disabled'} style="margin-left:auto">Rekod semua yang ditandakan</button></div>`;
+    return h;
+  }
+  async function waRecord() {
+    const entries = []; S.wa.rows.forEach(row => { if (row.include) row.tick.forEach(ik => entries.push({ ik, date: row.date || today(), by: row.by })); });
+    if (!entries.length) { toast('Tiada buku ditandakan.'); return; }
+    const n = await recordIssues(entries);
+    if (n > 0) { S.wa.rows = S.wa.rows.filter(r => !(r.include && r.tick.size)); toast(n + ' buku direkod.'); render(); }
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT' || t.tagName === 'INPUT' && t.type !== 'checkbox') return;
+    const a = t.dataset.act, id = t.dataset.id;
+    if (a === 'tab') { e.preventDefault(); S.tab = t.dataset.v; render(); window.scrollTo(0, 0); }
+    else if (a === 'close') closeModal();
+    else if (a === 'sel') { if (t.checked) S.sel.add(t.dataset.k); else S.sel.delete(t.dataset.k); render(); }
+    else if (a === 'agg') { S.f.agg = S.f.agg === t.dataset.v ? '' : t.dataset.v; S.f.ags = ''; render(); }
+    else if (a === 'ags') { S.f.ags = t.dataset.v; render(); }
+    else if (a === 'selall') { const D = derive(); agRows(D).forEach(row => Object.values(row.items).forEach(r => { const k = L.issueKey(row.s.key, r.classKey, r.role); if (r.bookId && r.bookId !== 'none' && !D.issued.has(k)) S.sel.add(k); })); render(); }
+    else if (a === 'selnone') { S.sel.clear(); render(); }
+    else if (a === 'issue') doIssue();
+    else if (a === 'refresh') { await refresh(true); toast('Data dimuat semula'); }
+    else if (a === 'setpin') { S.pinTried = true; Store.setPin(($('#pininp').value || '').trim()); S.err = ''; initStore(); }
+    else if (a === 'copytpl') copyText(TEMPLATE);
+    else if (a === 'waparse') { S.wa.text = $('#watext').value; if (!S.wa.text.trim()) { toast('Tampal mesej dahulu.'); return; } waParse(); }
+    else if (a === 'waclear') { S.wa = { text: '', rows: null }; render(); }
+    else if (a === 'watick') { const row = S.wa.rows[+t.dataset.i]; if (t.checked) row.tick.add(t.dataset.k); else row.tick.delete(t.dataset.k); render(); }
+    else if (a === 'wainc') { S.wa.rows[+t.dataset.i].include = t.checked; render(); }
+    else if (a === 'warecord') waRecord();
+    else if (a === 'addstock') addStockModal(id);
+    else if (a === 'moves') movesModal(id);
+    else if (a === 'nbimgdel') { S.nb = Object.assign(nbRead(), { img: null }); newBookModal(); }
+    else if (a === 'lang') { I.lang = t.dataset.v === 'en' ? 'en' : 'ms'; try { localStorage.setItem('rb_lang', I.lang); } catch (e) { } closeModal(); setStatic(); if (S.ready) render(); else if ($('#pininp')) askPin(''); }
+    else if (a === 'tadd') { const v = $('#tname').value; const r = await addTeachers([v]); if (!r.n) { toast(r.skip ? 'Cikgu itu sudah ada.' : 'Masukkan nama cikgu.'); return; } render(); toast('Cikgu ditambah'); }
+    else if (a === 'tpastebox') { S.f.tpaste = !S.f.tpaste; render(); }
+    else if (a === 'tbulk') { const r = await addTeachers($('#tpaste').value.split(/[\n;,\t]/)); if (!r.n) { toast('Tiada nama baharu.'); return; } S.f.tpaste = false; render(); toast(r.n + ' cikgu ditambah' + (r.skip ? '; ' + r.skip + ' dilangkau (sudah ada)' : '')); }
+    else if (a === 'tdel') { S.teachers = S.teachers.filter(t => t.id !== id); await saveTeachers(); render(); }
+    else if (a === 'ttoggle') { const t = S.teachers.find(x => x.id === id); if (t) { t.active = t.active === false; await saveTeachers(); render(); } }
+    else if (a === 'cgrecord') {
+      const D = derive(); const t = S.teachers.find(x => x.id === $('#cgt').value); const b = D.bookMap.get($('#cgb').value); const q = parseInt($('#cgq').value, 10);
+      if (!t) { toast('Pilih cikgu.'); return; } if (!b) { toast('Pilih buku.'); return; } if (!(q > 0)) { toast('Masukkan bilangan.'); return; }
+      const st = D.stockMap.get(b.id); if (!st || st.balance < q) { toast(`Stok ${b.name} tak cukup (baki ${st ? st.balance : 0}, perlu ${q}). Tambah stok dulu di tab Stok.`); return; }
+      const rec = { id: 'g' + uid(), studentKey: 'guru:' + t.id, studentName: t.name + ' (Cikgu)', teacherId: t.id, teacherName: t.name, classKey: 'guru', className: 'Cikgu', role: 'guru', bookId: b.id, bookName: b.name, qty: q, date: $('#cgd').value || today(), by: $('#cgy').value.trim(), ts: Date.now() };
+      upsert(S.issues, rec); S.f.cgq = 1; render(); await putMany('issues', [rec]); toast(q + ' buku direkod untuk ' + t.name);
+    }
+    else if (a === 'newbook') { S.nb = null; newBookModal(); }
+    else if (a === 'nbsave') {
+      const f = S.nb = nbRead();
+      if (!f.name.trim()) { newBookModal('Masukkan nama buku.'); return; }
+      const r = await addBooks([{ name: f.name, pub: f.pub, qty: parseInt(f.qty, 10) || 0, img: f.img, level: f.level, subj: f.subj, link: f.link }], f.kind);
+      if (!r.n) { newBookModal('Buku dengan nama itu sudah ada.'); return; }
+      S.nb = null; closeModal(); render(); toast('Buku ditambah' + (r.linked ? ' dan dipautkan kepada ' + r.linked + ' kelas' : ''));
+    }
+    else if (a === 'nbbulksave') {
+      const kind = $('#nbkind').value; const txt = $('#nbbulk').value; S.nb = { kind, bulk: txt };
+      const link = $('#nblink') ? $('#nblink').checked : true;
+      const list = txt.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+        const sep = /\t/.test(l) ? '\t' : /\|/.test(l) ? '|' : /;/.test(l) ? ';' : ',';
+        const p = l.split(sep).map(x => x.trim()); let qty = 0, level = '', subj = '';
+        if (p.length > 1 && /^\d+$/.test(p[p.length - 1])) qty = parseInt(p.pop(), 10);
+        const name = p.shift(); const rest = [];
+        p.forEach(x => { const lv = LEVELS.find(v => L.norm(v) === L.norm(x) || L.norm(v).replace(/^(tahun|tingkatan|level) /, m => m[0] + ' ').replace(' ', '') === L.norm(x).replace(/ /g, '')); const sb = SUBJ.find(v => L.norm(v[0]) === L.norm(x)); if (lv && !level) level = lv; else if (sb && !subj) subj = sb[0]; else rest.push(x); });
+        return { name, pub: rest.join(' '), qty, level, subj, link };
+      });
+      if (!list.length) { newBookModal('Tiada baris untuk ditambah.'); return; }
+      const r = await addBooks(list, kind);
+      if (!r.n) { newBookModal('Semua buku itu sudah ada.'); return; }
+      S.nb = null; closeModal(); render(); toast(r.n + ' buku ditambah' + (r.skip.length ? '; ' + r.skip.length + ' dilangkau (nama sudah ada)' : '') + (r.linked ? '; dipautkan kepada ' + r.linked + ' kelas' : ''));
+    }
+    else if (a === 'savestock') {
+      const q = parseInt($('#msq').value, 10); if (!q) { toast('Masukkan bilangan.'); return; }
+      const mv = { id: 'm' + uid(), bookId: id, qty: q, date: $('#msd').value || today(), note: $('#msn').value.trim(), ts: Date.now() }; closeModal(); await putMove(mv); toast('Stok disimpan'); render();
+    }
+    else if (a === 'delmove') { await delMove(id); movesModal(S.mb); render(); toast('Rekod stok dipadam'); }
+    else if (a === 'pastebox') { S.f.paste = !S.f.paste; render(); }
+    else if (a === 'readpaste') { const v = $('#imptext').value; if (!v.trim()) return; loadImp({ 'Tampal': L.parseDelimited(v) }, 'Data ditampal'); }
+    else if (a === 'cancelimp') { S.imp = null; render(); }
+    else if (a === 'doimport') doImport();
+    else if (a === 'toggleactive') { const s = S.students.find(x => x.id === id); if (s) { await putStudent(Object.assign({}, s, { active: s.active === false })); render(); } }
+    else if (a === 'undo') modal(`<h2>Batalkan agihan ini?</h2><p>Buku akan dikira semula sebagai stok.</p><div class="row"><button class="pri" data-act="undoyes" data-id="${esc(id)}">Ya, batalkan</button><button data-act="close">Tidak</button></div>`);
+    else if (a === 'undoyes') { closeModal(); await delIssue(id); render(); toast('Agihan dibatalkan'); }
+    else if (a === 'copylog') { const q = L.norm(S.f.rq || ''); const rows = S.issues.filter(i => !q || L.norm(i.studentName + ' ' + i.className + ' ' + i.bookName).includes(q)).sort((a, b) => (a.date || '').localeCompare(b.date || '')); copyText(['Tarikh\tPelajar\tKelas\tBuku\tDiberi oleh'].concat(rows.map(i => [fmt(i.date), i.studentName, i.className, i.bookName, i.by || ''].join('\t'))).join('\n')); }
+    else if (a === 'copybuy') { const D = derive(); copyText(['Buku\tBaki\tBelum agih\tKurang\tCadangan beli'].concat(D.stock.rows.filter(r => r.used && r.suggest > 0).map(r => [r.book.name, r.balance, r.demand, r.shortage, r.suggest].join('\t'))).join('\n')); }
+    else if (a === 'addclass') { const v = $('#newclass').value.trim(); if (!v) return; const cc = L.canonClass(v); if (S.cfg.classes.some(c => c.key === cc.key)) { toast('Kelas itu sudah ada.'); return; } S.cfg.classes.push({ id: 'c' + uid(), key: cc.key, name: cc.name, exercise: null, notebook: null }); await saveCfg(); render(); }
+    else if (a === 'delclass') { S.cfg.classes = S.cfg.classes.filter(c => c.id !== id); await saveCfg(); render(); }
+    else if (a === 'bimgdel') { delete S.img[id]; await write(() => Store.remove('config', 'img-' + id)); render(); }
+    else if (a === 'delbook') { S.cfg.books = S.cfg.books.filter(b => b.id !== id); await saveCfg(); render(); }
+  });
+  document.addEventListener('change', async e => {
+    const t = e.target; const a = t.dataset && t.dataset.act; const id = t.dataset && t.dataset.id;
+    if (t.id === 'tchfile') { if (t.files[0]) readTeacherFile(t.files[0]); return; }
+    if (t.id === 'cgt') { S.f.cgt = t.value; return; } if (t.id === 'cgb') { S.f.cgb = t.value; return; } if (t.id === 'cgd') { S.f.cgd = t.value; return; } if (t.id === 'cgq') { S.f.cgq = t.value; return; }
+    if (t.id === 'impfile') { if (t.files[0]) readFile(t.files[0]); return; }
+    if (t.id === 'agdate') { S.date = t.value || today(); return; }
+    if (t.id === 'aghide') { S.f.aghide = t.checked; render(); return; }
+    if (t.id === 'stokall') { S.f.stokall = t.checked; render(); return; }
+    if (t.id === 'stl') { S.f.stl = t.value; render(); return; }
+    if (t.id === 'stc') { S.f.stc = t.value; render(); return; }
+    if (t.id === 'stinact') { S.f.stinact = t.checked; render(); return; }
+    if (t.id === 'tconly') { S.f.tconly = t.checked; render(); return; }
+    if (S.imp && /^imp/.test(t.id)) {
+      const I = S.imp;
+      if (t.id === 'impsheet') setSheet(t.value);
+      else if (t.id === 'impname') I.map.name = +t.value; else if (t.id === 'impcls') I.map.cls = +t.value; else if (t.id === 'impid') I.map.id = +t.value;
+      else if (t.id === 'impsep') I.sep = t.value; else if (t.id === 'impreplace') I.replace = t.checked; else if (t.id === 'impsync') I.sync = t.checked;
+      render(); return;
+    }
+    if (a === 'wapick') { const row = S.wa.rows[+t.dataset.i]; row.sid = t.value; row.auto = false; waDefaults(row, derive()); render(); return; }
+    if (a === 'wafind') {
+      const row = S.wa.rows[+t.dataset.i]; const q = L.norm(t.value); if (!q) return;
+      const hit = S.students.filter(x => x.active !== false && L.norm(x.name) === q);
+      if (hit.length === 1) { row.sid = hit[0].id; row.auto = false; waDefaults(row, derive()); render(); } else toast('Pilih nama penuh daripada senarai cadangan.');
+      return;
+    }
+    if (a === 'wadate') { S.wa.rows[+t.dataset.i].date = t.value; return; }
+    if (a === 'waby') { S.wa.rows[+t.dataset.i].by = t.value; return; }
+    if (a === 'rule') { S.cfg.rules[t.dataset.r] = t.value; await saveCfg(); }
+    else if (a === 'cname') { const c = S.cfg.classes.find(x => x.id === id); if (c && t.value.trim()) { c.name = t.value.trim(); await saveCfg(); } }
+    else if (a === 'cex') { const c = S.cfg.classes.find(x => x.id === id); if (c) { c.exercise = t.value || null; c.guessed = false; await saveCfg(); render(); } }
+    else if (a === 'clp') { const c = S.cfg.classes.find(x => x.id === id); if (c) { c.laporan = t.value || null; await saveCfg(); render(); } }
+    else if (a === 'cnb') { const c = S.cfg.classes.find(x => x.id === id); if (c) { c.notebook = t.value || null; c.guessed = false; await saveCfg(); render(); } }
+    else if (a === 'bname') { const b = S.cfg.books.find(x => x.id === id); if (b && t.value.trim()) { b.name = t.value.trim(); await saveCfg(); render(); } }
+    else if (a === 'nbimg') { const f0 = t.files && t.files[0]; if (f0) { try { const d = await shrinkImg(f0); S.nb = Object.assign(nbRead(), { img: d }); newBookModal(); } catch (e) { toast('Gambar tidak dapat dibaca.'); } } }
+    else if (a === 'blvl') { const b = S.cfg.books.find(x => x.id === id); if (b) { b.level = t.value; await saveCfg(); } }
+    else if (a === 'bsubj') { const b = S.cfg.books.find(x => x.id === id); if (b) { b.subject = t.value; await saveCfg(); } }
+    else if (a === 'bpub') { const b = S.cfg.books.find(x => x.id === id); if (b) { b.publisher = t.value.trim(); await saveCfg(); } }
+    else if (a === 'bimg') { const f = t.files && t.files[0]; if (f) { try { const d = await shrinkImg(f); S.img[id] = d; await putMany('config', [{ id: 'img-' + id, v: d }]); render(); } catch (e) { toast('Gambar tidak dapat dibaca.'); } } }
+    else if (a === 'bmin') { const b = S.cfg.books.find(x => x.id === id); if (b) { b.min = Math.max(0, parseInt(t.value, 10) || 0); await saveCfg(); render(); } }
+  });
+  document.addEventListener('input', e => {
+    const t = e.target; const map = { agq: 'agq', stq: 'stq', rq: 'rq', tcq: 'tcq' };
+    if (map[t.id]) { S.f[map[t.id]] = t.value; render(); }
+    else if (t.id === 'watext') S.wa.text = t.value;
+    else if (t.id === 'agby') S.by = t.value;
+    else if (t.id === 'cgy') S.f.cgy = t.value;
+    else if (t.dataset && t.dataset.act === 'waby') S.wa.rows[+t.dataset.i].by = t.value;
+    else if (t.dataset && t.dataset.act === 'wadate') S.wa.rows[+t.dataset.i].date = t.value;
+  });
+
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+  setStatic();
+  initStore();
+})();
+</script></body></html>
