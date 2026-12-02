@@ -975,12 +975,6 @@ tr.gs td{font-weight:700;padding:6px 10px 6px 22px;background:#fbf8f3}
       <div class="stat s3"><i>${ico('buku')}</i><div><b>${demand}</b><span>Buku belum diagih</span></div></div>
       <div class="stat s4"><i>${ico('amaran')}</i><div><b>${low.length}</b><span>Buku stok rendah / kurang</span></div></div></div>`;
     if (D.stock.unsetItems) h += `<div class="banner">${D.stock.unsetItems} item pelajar belum dikira kerana buku bagi kelas berkenaan belum ditetapkan. Lihat <a href="#" data-act="tab" data-v="tetapan">Tetapan</a>.</div>`;
-    { const cr = D.stock.rows.filter(r => r.used || r.inn > 0).slice().sort((x, y) => (S.f.dashAsc === false ? y.balance - x.balance : x.balance - y.balance) || x.book.name.localeCompare(y.book.name));
-      const mx = Math.max(1, ...cr.map(r => Math.max(r.balance, r.min)));
-      h += `<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0" class="grow">Carta stok buku</h2><div class="legend small mut" style="margin:0"><span><i style="background:var(--bad)"></i>Habis</span><span><i style="background:var(--gold)"></i>Rendah</span><span><i style="background:var(--ok)"></i>Cukup</span></div><button class="sm" data-act="dashsort">${S.f.dashAsc === false ? 'Paling banyak dahulu' : 'Paling sikit dahulu'}</button></div>`;
-      if (!cr.length) h += '<p class="mut small" style="margin:0">Belum ada buku digunakan. Masukkan stok di tab Stok.</p>';
-      else h += `<div class="vchart"><div class="vcols">${cr.map(r => { const col = r.status === 'habis' ? 'var(--bad)' : r.status === 'rendah' ? 'var(--gold)' : 'var(--ok)'; return `<div class="vc" title="${esc(r.book.name)}: baki ${r.balance}${r.min ? ', minimum ' + r.min : ''}"><div class="vv">${r.balance}</div><div class="vb"><div class="vf" style="height:${r.balance ? Math.max(2, r.balance / mx * 100) : 0}%;background:${col}"></div>${r.min ? `<div class="vm" style="bottom:${Math.min(100, r.min / mx * 100)}%"></div>` : ''}</div><div class="vl">${esc(r.book.name)}</div></div>`; }).join('')}</div></div><p class="mut small" style="margin:6px 0 0">Tinggi bar = baki stok. Garis hitam kecil = stok minimum. Hover pada bar untuk nama penuh.</p>`;
-      h += '</div>'; }
     h += '<div class="two">';
     { const t = today(), tm = addDays(t, 1); const it0 = dayItems(D, t).filter(i => i.status !== 'diberi'), it1 = dayItems(D, tm).filter(i => i.status !== 'diberi'); const od = overdueItems(D);
       h += `<div class="card fc"><div class="row" style="margin-bottom:8px"><h2 style="margin:0" class="grow">Jadual &amp; buku perlu disediakan</h2><button class="sm pri" data-act="tab" data-v="sedia">Buka Sedia buku</button></div>
@@ -992,7 +986,7 @@ tr.gs td{font-weight:700;padding:6px 10px 6px 22px;background:#fbf8f3}
       else h += '<p class="mut small" style="margin:6px 0 0">Import fail Lessons di tab Cikgu supaya jadual kelas dikenali.</p>';
       h += '</div></div>'; }
     const warn = low.filter(r => !buy.includes(r));
-    const dr = S.f.dashR || 'beli';
+    const dr = S.f.dashR || 'carta';
     h += `<div class="card fc"><div class="row" style="margin-bottom:8px"><div class="chips grow"><button class="chip ${dr === 'carta' ? 'on' : ''}" data-act="dashr" data-v="carta">Carta stok</button><button class="chip ${dr === 'beli' ? 'on' : ''}" data-act="dashr" data-v="beli">Perlu dibeli${buy.length ? ' <span class="cnt">' + buy.length + '</span>' : ''}</button></div>` + (dr === 'beli' && buy.length ? '<button class="sm" data-act="copybuy">Salin senarai beli</button>' : dr === 'carta' ? `<button class="sm" data-act="dashsort">${S.f.dashAsc === false ? 'Paling banyak dahulu' : 'Paling sikit dahulu'}</button>` : '') + '</div><div class="fb">';
     if (dr === 'carta') {
       const cr = D.stock.rows.filter(r => r.used || r.inn > 0).slice().sort((x, y) => (S.f.dashAsc === false ? y.balance - x.balance : x.balance - y.balance) || x.book.name.localeCompare(y.book.name));
