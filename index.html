@@ -101,11 +101,14 @@ input[type=checkbox]{width:16px;height:16px}
 <script>window.API_URL="https://script.google.com/macros/s/AKfycbxvv5isTYQ6ZauBUFJryXOaJUDBZdk6J9GxyIrWMY2JgFwc1xRxcTW7M_S5DCZJy_mN/exec";window.AUTO_PIN="123456";</script><script>(function () {
   const EN = {
     'Sistem Rekod Buku': 'Book Records System', '↻ Muat semula': '↻ Refresh', 'Muat semula': 'Refresh', 'Memuatkan data…': 'Loading data…', 'Memuatkan…': 'Loading…',
-    'Tetapkan buku ikut subjek': 'Set books by subject', 'Subjek': 'Subject', 'Ada (ikut tahap)': 'Yes (by level)', 'Tahun 1 & 2': 'Year 1 & 2', 'Sama seperti kiri': 'Same as left', 'Guna pada kelas': 'Apply to classes', 'Jenis buku laporan': 'Report book type', 'Import senarai kelas & cikgu (fail Lessons)': 'Import classes & teachers (Lessons file)',
+    'Tetapan buku tulis': 'Notebook settings', 'Tetapkan buku ikut subjek': 'Set books by subject', 'Subjek': 'Subject', 'Ada (ikut tahap)': 'Yes (by level)', 'Tahun 1 & 2': 'Year 1 & 2', 'Sama seperti kiri': 'Same as left', 'Guna pada kelas': 'Apply to classes', 'Jenis buku laporan': 'Report book type', 'Import senarai kelas & cikgu (fail Lessons)': 'Import classes & teachers (Lessons file)',
     'Sedia buku': 'Prepare books', 'Sedia buku mengikut jadual': 'Prepare books by schedule', 'Hari ini': 'Today', 'Buku perlu disediakan': 'Books to prepare', 'Perlu': 'Needed', 'Sudah sedia': 'Prepared', 'Baki stok': 'Stock balance', 'Sudah diberi': 'Given', 'Sudah disediakan': 'Prepared', 'Belum disediakan': 'Not prepared', 'Sedia': 'Prepare', 'Beri': 'Give', 'Batal': 'Undo', 'Jadual': 'Schedule', 'Tiada jadual': 'No schedule', 'Jadual & buku perlu disediakan': 'Schedule & books to prepare', 'Buka Sedia buku': 'Open Prepare books', 'Kelas terakhir': 'Last class', 'Pelajar & buku belum diterima': 'Students & books not yet received', 'Perlu disediakan dan diberi kepada pelajar:': 'To prepare and give to students:', 'buka': 'open',
     'Mula belajar': 'Start month', 'belum mula': 'not started', 'Mula belajar ditetapkan.': 'Start month set.', 'Mula serta-merta.': 'Starts immediately.', 'Tetapkan bulan mula untuk semua': 'Set start month for all', 'Pelajar yang mula bulan lain (cth. Januari): pilih bulan, buku mereka hanya disenaraikan mulai bulan itu. Kosongkan bulan = mula serta-merta.': 'Students starting in another month (e.g. January): pick the month; their books are listed only from that month. Empty = starts now.',
     'Amaran bila baki kurang dari': 'Warn when balance below', 'Bila baki stok kurang daripada nombor ini, sistem beri amaran dan cadang beli': 'When stock balance falls below this number, the system warns and suggests buying',
     'Ambil gambar': 'Take photo',
+    'Cikgu & jadual': 'Teacher & schedule', 'Buku tulis & laporan': 'Notebooks & report books', 'Semua 3M': 'All 3M', 'Padam buku ini?': 'Delete this book?', 'Ya, padam': 'Yes, delete', 'Buku ini ada rekod stok atau agihan, tak boleh dipadam.': 'This book has stock or issue records and cannot be deleted.',
+    'Buku tulis yang dipakai oleh kelas…': 'Notebook used by classes…', 'Tahun 3 – 6': 'Year 3 – 6', 'Tingkatan 1 – 5': 'Form 1 – 5', '(juga untuk kelas tanpa tahun)': '(also for classes without a year)', 'Sama seperti Tahun 3 – 6': 'Same as Year 3 – 6',
+    '+ Tambah cikgu mengajar': '+ Add teacher & class', 'Tambah cikgu mengajar': 'Add teaching teacher', 'Kelas / subjek': 'Class / subject', 'Import senarai kelas & cikgu': 'Import classes & teachers', 'Pilih fail Lessons': 'Choose Lessons file',
     'Pelajar lama': 'Long-time student', 'Perlu buku semula': 'Needs books again', 'pelajar lama, tak perlu buku': 'long-time student, no books needed', 'Batalkan semua': 'Undo all', 'Penerbit (pilihan, kosongkan jika tiada)': 'Publisher (optional, leave blank if none)',
     'Ringkasan': 'Summary', 'Agihan': 'Distribution', 'Cikgu': 'Teachers', 'WhatsApp': 'WhatsApp', 'Stok': 'Stock', 'Pelajar': 'Students', 'Rekod': 'Records', 'Tetapan': 'Settings',
     'Masukkan PIN': 'Enter PIN', 'Masuk': 'Enter',
@@ -629,6 +632,7 @@ input[type=checkbox]{width:16px;height:16px}
       { id: 'tulis-small-square', name: 'Buku Small Square', kind: 'tulis', min: 10 },
       { id: 'tulis-garis1', name: 'Buku Garis 1', kind: 'tulis', min: 10 },
       { id: 'tulis-garis3', name: 'Buku Garis 3', kind: 'tulis', min: 10 },
+      { id: 'tulis-half4', name: 'Buku Half 4 Line', kind: 'tulis', min: 10 },
       { id: 'laporan-membaca', name: 'Buku Laporan Membaca', kind: 'laporan', min: 10 }
     ].concat(defaultLatihan()),
     classes: [],
@@ -680,6 +684,27 @@ input[type=checkbox]{width:16px;height:16px}
   const putMove = m => { upsert(S.moves, m); return putMany('moves', [m]); };
   const delMove = id => { S.moves = S.moves.filter(x => x.id !== id); return write(() => Store.remove('moves', id)); };
 
+  // Tetapan awal buku tulis ikut subjek (ditetapkan sekali sahaja, 2 Dis 2026)
+  function applyPresetV2() {
+    const R = S.cfg.rules; const nm = n => L.norm(n);
+    const ensure = (id, name) => { let b = S.cfg.books.find(x => x.id === id || nm(x.name) === nm(name)); if (!b) { b = { id, name, kind: 'tulis', min: 10 }; S.cfg.books.push(b); } return b.id; };
+    const g1 = ensure('tulis-garis1', 'Buku Garis 1'), h4 = ensure('tulis-half4', 'Buku Half 4 Line'), pb = ensure('tulis-petak-besar', 'Buku Petak Besar'), pk = ensure('tulis-petak-kecil', 'Buku Petak Kecil'), ss = ensure('tulis-small-square', 'Buku Small Square');
+    const base = { latihan: 'auto', tulisKecil: '', tulisForm: '', laporan: false };
+    const subj = {};
+    L.STD_SUBJ.forEach(x => { subj[x[0]] = Object.assign({}, base, { tulis: g1 }); });
+    subj.matematik = Object.assign({}, base, { tulis: pk, tulisKecil: pb, tulisForm: ss });
+    subj.mengira = Object.assign({}, base, { tulis: pb });
+    subj.membaca = Object.assign({}, base, { tulis: 'none', laporan: true });
+    subj.reading = Object.assign({}, base, { tulis: 'none' });
+    subj.menulis = Object.assign({}, base, { tulis: h4 });
+    R.subj = Object.assign(R.subj || {}, subj); R.presetV2 = 1;
+    S.cfg.classes.forEach(c => { const b = booksForClass(c.name); c.exercise = b.ex; c.notebook = b.nb; c.laporan = b.lp; c.guessed = false; });
+  }
+  function syncTeachers() {
+    const have = new Set(S.teachers.map(t => L.norm(t.name))); let n = 0;
+    S.cfg.classes.forEach(c => { const nm = String(c.teacher || '').replace(/\s+/g, ' ').trim(); if (!nm || nm.length < 2 || have.has(L.norm(nm))) return; S.teachers.push({ id: 't' + uid(), name: nm, active: true }); have.add(L.norm(nm)); n++; });
+    return n;
+  }
   function applyData(d) {
     const c = d.config || {}; const def = defaultCfg();
     S.cfg = { books: c.books ? c.books.v : def.books, classes: c.classes ? c.classes.v : [], rules: Object.assign(def.rules, c.rules ? c.rules.v : {}) };
@@ -688,11 +713,13 @@ input[type=checkbox]{width:16px;height:16px}
     S.needSeed = !c.seed2; if (S.needSeed) mergeDefaults(S.cfg.books);
     S.needSeed3 = !c.seed3; if (S.needSeed3) mergeStok();
     S.cfg.books.forEach(b => { if (b.kind === 'latihan' && b.publisher === undefined) b.publisher = 'Kota Ilmu'; });
+    S.needPreset = !S.cfg.rules.presetV2; if (S.needPreset) applyPresetV2();
     S.teachers = c.teachers && c.teachers.v ? c.teachers.v : [];
+    if (syncTeachers()) S.needTsync = true;
     S.prep = {}; Object.keys(c).forEach(k => { if (k.indexOf('prep-') === 0) S.prep[k.slice(5)] = c[k].v || []; });
     S.students = d.students || []; S.issues = d.issues || []; S.moves = d.moves || [];
   }
-  async function seedOnce() { if (S.needSeed3) { S.needSeed3 = false; await saveCfg(); await putMany('config', [{ id: 'seed3', v: 1 }]); } if (!S.needSeed) return; S.needSeed = false; await saveCfg(); await putMany('config', [{ id: 'seed2', v: 1 }]); }
+  async function seedOnce() { if (S.needTsync) { S.needTsync = false; await saveTeachers(); } if (S.needPreset) { S.needPreset = false; await saveCfg(); } if (S.needSeed3) { S.needSeed3 = false; await saveCfg(); await putMany('config', [{ id: 'seed3', v: 1 }]); } if (!S.needSeed) return; S.needSeed = false; await saveCfg(); await putMany('config', [{ id: 'seed2', v: 1 }]); }
   async function refresh(force) {
     if (S.pending > 0 && !force) return;
     try { applyData(await Store.load()); S.err = ''; await seedOnce(); }
@@ -708,7 +735,9 @@ input[type=checkbox]{width:16px;height:16px}
     try { applyData(await Store.load()); await seedOnce(); }
     catch (e) { if (/PIN/.test(e.message)) { askPin(pinMsg(e)); return; } S.err = e.message; }
     S.ready = true; render();
+    S.dayStamp = today();
     setInterval(() => {
+      if (S.dayStamp !== today()) { S.dayStamp = today(); S.sdate = today(); S.date = today(); }
       const ae = document.activeElement;
       if (document.hidden || S.busy || S.pending || $('#modal').style.display === 'flex' || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox' && $('#view').contains(ae))) return;
       refresh();
@@ -730,7 +759,7 @@ input[type=checkbox]{width:16px;height:16px}
   function toast(m) { const t = $('#toast'); t.textContent = tr(m); t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3800); }
   function modal(html) { const m = $('#modal'); m.innerHTML = '<div>' + html + '</div>'; m.style.display = 'flex'; I.apply(m); }
   function closeModal() { $('#modal').style.display = 'none'; $('#modal').innerHTML = ''; }
-  const LEVELS = ['Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3', 'Tingkatan 4', 'Tingkatan 5', 'Level 1', 'Level 2'];
+  const LEVELS = ['Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3', 'Tingkatan 4', 'Tingkatan 5', 'Level 1', 'Level 2', 'UPKK', '3M'];
   const SUBJ = [['Bahasa Melayu', 'bahasa melayu'], ['Bahasa Inggeris', 'english'], ['Matematik', 'matematik'], ['Sains', 'sains'], ['Sejarah', 'sejarah'], ['UPKK Ibadah', 'upkk ibadah'], ['UPKK Akidah', 'upkk akidah'], ['UPKK Sirah', 'upkk sirah'], ['UPKK Bahasa Arab', 'upkk bahasa arab'], ['Jawi', 'jawi'], ['Membaca', 'membaca'], ['Menulis', 'menulis'], ['Reading', 'reading'], ['Mengira', 'mengira']];
   function classesFor(subj, level) {
     if (!subj) return [];
@@ -797,7 +826,7 @@ input[type=checkbox]{width:16px;height:16px}
     if (!S.cfg.classes.length || !S.students.length || !S.moves.length) {
       h += `<div class="card strip"><b>Mula di sini:</b>
       <span class="${S.students.length ? 'mut' : ''}">1. <b>Pelajar</b>: import senarai pelajar</span>
-      <span class="${S.cfg.classes.length ? 'mut' : ''}">2. <b>Tetapan</b>: import Lessons &amp; tetapkan buku ikut subjek</span>
+      <span class="${S.cfg.classes.length ? 'mut' : ''}">2. <b>Cikgu</b>: import Lessons (kelas &amp; jadual), kemudian semak <b>Tetapan</b> buku</span>
       <span class="${S.moves.length ? 'mut' : ''}">3. <b>Stok</b>: masukkan stok awal</span>
       <span>4. <b>Sedia buku</b> / <b>Agihan</b>: sediakan &amp; rekod buku</span></div>`;
     }
@@ -815,7 +844,7 @@ input[type=checkbox]{width:16px;height:16px}
         const g = new Map(); od.forEach(o => { const k = o.c.key; if (!g.has(k)) g.set(k, { c: o.c, last: o.last, list: [] }); g.get(k).list.push(o); });
         h += `<table><tr><th>Kelas</th><th>Kelas terakhir</th><th>Pelajar &amp; buku belum diterima</th></tr>${[...g.values()].sort((a, b) => b.last.localeCompare(a.last) || a.c.name.localeCompare(b.c.name)).slice(0, 40).map(x => `<tr><td>${esc(x.c.name)}</td><td>${DAYS[dow(x.last)]}, ${fmt(x.last)} <a href="#" data-act="sgo" data-d="${esc(x.last)}">buka</a></td><td class="small">${x.list.slice(0, 8).map(o => esc(o.s.name) + ' — ' + esc(bookName(D, o.r.bookId))).join('<br>')}${x.list.length > 8 ? '<br>…dan ' + (x.list.length - 8) + ' lagi' : ''}</td></tr>`).join('')}</table>`;
       } else if (S.cfg.classes.some(c => (c.sched || []).length)) h += '<p class="mut small" style="margin:6px 0 0">Tiada buku tertunggak. 🎉</p>';
-      else h += '<p class="mut small" style="margin:6px 0 0">Import fail Lessons di Tetapan supaya jadual kelas dikenali.</p>';
+      else h += '<p class="mut small" style="margin:6px 0 0">Import fail Lessons di tab Cikgu supaya jadual kelas dikenali.</p>';
       h += '</div></div>'; }
     const warn = low.filter(r => !buy.includes(r));
     h += '<div class="card fc"><div class="row" style="margin-bottom:8px"><h2 style="margin:0" class="grow">Senarai perlu dibeli</h2>' + (buy.length ? '<button class="sm" data-act="copybuy">Salin senarai beli</button>' : '') + '</div><div class="fb">';
@@ -950,7 +979,7 @@ input[type=checkbox]{width:16px;height:16px}
     const date = S.sdate || today(); const items = dayItems(D, date); const noSched = S.cfg.classes.filter(c => !(c.sched || []).length).length;
     let h = `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Sedia buku mengikut jadual</h2><button class="sm" data-act="sday" data-n="-1">&lt;</button><input type="date" id="sdt" value="${esc(date)}"><button class="sm" data-act="sday" data-n="1">&gt;</button><button class="sm" data-act="sday" data-n="0">Hari ini</button></div>
       <p class="mut small" style="margin:6px 0 0">${DAYS[dow(date)]}, ${fmt(date)}. Senarai buku yang perlu disediakan untuk kelas pada hari ini. Tekan <b>Sedia</b> bila buku sudah diasingkan, kemudian <b>Beri</b> bila sudah diserahkan kepada pelajar (stok akan ditolak).</p></div>`;
-    if (noSched === S.cfg.classes.length) h += `<div class="banner">Jadual kelas belum ada. Pergi ke <a href="#" data-act="tab" data-v="tetapan">Tetapan</a> dan guna <b>Import senarai kelas &amp; cikgu (fail Lessons)</b>. Fail Lessons boleh diimport semula bila ada lesson baharu.</div>`;
+    if (noSched === S.cfg.classes.length) h += `<div class="banner">Jadual kelas belum ada. Pergi ke tab <a href="#" data-act="tab" data-v="cikgu">Cikgu</a> dan guna <b>Import senarai kelas &amp; cikgu</b>. Fail Lessons boleh diimport semula bila ada lesson baharu.</div>`;
     else if (noSched) h += `<div class="banner">${noSched} kelas belum ada jadual (tidak akan keluar di sini).</div>`;
     if (!items.length) return h + '<div class="card"><p class="mut">Tiada kelas berjadual pada hari ini, atau semua pelajar tiada buku untuk disediakan.</p></div>';
     // ringkasan buku
@@ -994,8 +1023,9 @@ input[type=checkbox]{width:16px;height:16px}
       <div class="row"><select id="cgb" class="grow"><option value="">— pilih buku —</option>${bopts}</select><label>Bilangan <input type="number" id="cgq" min="1" value="${esc(f.cgq || 1)}" style="width:90px"></label></div>
       <div class="row"><input id="cgy" class="grow" placeholder="Diberi oleh (pilihan)" value="${esc(f.cgy || '')}"><button class="pri" data-act="cgrecord">Rekod</button></div>`;
     h += '</div>';
+    h += `<div class="card"><h2>Import senarai kelas &amp; cikgu</h2><p class="mut small" style="margin-top:0">Muat naik fail Lessons (.xlsx atau .csv). Anda akan lihat pratonton dahulu sebelum disimpan. Ia membina kelas, jadual dan senarai cikgu.</p><div class="row"><label class="btnlike" style="cursor:pointer">Pilih fail Lessons<input type="file" id="lsnfile" accept=".xlsx,.xls,.csv" style="display:none"></label></div>${S.lsn ? lsnPanel() : ''}</div>`;
     h += `<div class="card"><h2>Senarai cikgu (${ts.length})</h2>
-      <div class="row"><input id="tname" class="grow" placeholder="Nama cikgu"><button data-act="tadd">Tambah</button>${ts.length ? '<button class="red" data-act="tdelall">Padam semua cikgu</button>' : ''}</div>
+      <div class="row"><input id="tname" class="grow" placeholder="Nama cikgu"><button data-act="tadd">Tambah</button><button class="pri" data-act="tmadd">+ Tambah cikgu mengajar</button>${ts.length ? '<button class="red" data-act="tdelall">Padam semua cikgu</button>' : ''}</div>
       <div class="row"><input type="file" id="tchfile" accept=".xlsx,.xls,.csv,.tsv,.txt"> <button data-act="tpastebox">Tampal senarai nama</button></div>`;
     if (f.tpaste) h += `<textarea id="tpaste" placeholder="Satu nama setiap baris"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-act="tbulk">Tambah semua</button></div>`;
     if (ts.length) h += `<div class="scroll"><table><tr><th>Nama cikgu</th><th>Mengajar</th><th class="n">Buku diterima</th><th></th></tr>${ts.map(t => `<tr><td>${esc(t.name)}${t.active === false ? ' <span class="tag warn">Tidak aktif</span>' : ''}</td><td class="small">${teachLines(t)}</td><td class="n">${given.get(t.id) || 0}</td><td>${given.get(t.id) ? `<button class="sm" data-act="ttoggle" data-id="${esc(t.id)}">${t.active === false ? 'Aktifkan' : 'Nyahaktif'}</button>` : `<button class="sm red" data-act="tdel" data-id="${esc(t.id)}">Padam</button>`}</td></tr>`).join('')}</table></div>`;
@@ -1082,6 +1112,26 @@ input[type=checkbox]{width:16px;height:16px}
       <div class="row"><button class="sm" data-act="ceadd">+ Tambah hari / masa</button></div>
       <div class="row"><label class="small">Mula <input type="date" id="cefrom" value="${esc(e.from)}"></label><label class="small">Tamat <input type="date" id="ceto" value="${esc(e.to)}"></label></div>
       <div class="row"><button class="pri" data-act="cesave">Simpan</button><button data-act="cecancel">Batal</button></div>`);
+  }
+  function teachAddModal() {
+    const cls = S.cfg.classes.slice().sort((x, y) => x.name.localeCompare(y.name));
+    modal(`<h2>Tambah cikgu mengajar</h2><p class="mut small" style="margin:0 0 8px">Pilih cikgu, kelas / subjek yang diajar, hari dan masa. Jika kelas sudah ada cikgu lain, cikgu itu akan diganti.</p>
+      <div class="row"><label class="grow">Cikgu <input id="tmn" list="tmlist" style="width:100%" placeholder="Pilih atau taip nama cikgu"></label><datalist id="tmlist">${S.teachers.filter(t => t.active !== false).map(t => `<option value="${esc(t.name)}">`).join('')}</datalist></div>
+      <div class="row"><label class="grow">Kelas / subjek <select id="tmc" style="width:100%"><option value="">— kelas baharu (taip di bawah) —</option>${cls.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.teacher ? ' (' + esc(c.teacher) + ')' : ''}</option>`).join('')}</select></label></div>
+      <div class="row"><input id="tmcn" class="grow" placeholder="Nama kelas baharu, cth. Matematik - Tahun 4"></div>
+      <div class="row"><select id="tmd">${DAYS.map((n, k) => `<option value="${k}" ${k === 1 ? 'selected' : ''}>${n}</option>`).join('')}</select><input type="time" id="tms" value="20:00"><span>–</span><input type="time" id="tme" value="21:00"><input id="tmr" placeholder="Bilik (pilihan)" style="width:130px"></div>
+      <div class="row"><button class="pri" data-act="tmsave">Simpan</button><button data-act="close">Batal</button></div>`);
+  }
+  async function tmSave() {
+    const name = $('#tmn').value.replace(/\s+/g, ' ').trim(); if (name.length < 2) { toast('Masukkan nama cikgu.'); return; }
+    const cid = $('#tmc').value; const cn = $('#tmcn').value.replace(/\s+/g, ' ').trim(); if (!cid && !cn) { toast('Pilih kelas atau taip nama kelas baharu.'); return; }
+    const s = $('#tms').value; if (!s) { toast('Masukkan masa mula.'); return; }
+    let c = cid ? S.cfg.classes.find(x => x.id === cid) : null;
+    if (!c) { const cc = L.canonClass(cn); c = S.cfg.classes.find(x => x.key === cc.key); if (!c) { const b = booksForClass(cc.name || cn); c = { id: 'c' + uid(), key: cc.key, name: cc.name || cn, exercise: b.ex, notebook: b.nb, laporan: b.lp, guessed: b.guessed }; S.cfg.classes.push(c); } }
+    const slot = { d: +$('#tmd').value, s, e: $('#tme').value || '', room: $('#tmr').value.trim() };
+    c.sched = (c.sched || []).filter(z => !(z.d === slot.d && z.s === slot.s)).concat([slot]).sort((x, y) => x.d - y.d || x.s.localeCompare(y.s));
+    c.teacher = name; const r = await addTeachers([name]);
+    closeModal(); render(); toast(`${name}: ${c.name}, ${DAYS[slot.d]} ${s} disimpan.`); await saveCfg();
   }
   function ceRead() { const e = S.ce; if (!e) return; const m = $('#modal'); e.teacher = $('#cetch').value; e.from = $('#cefrom').value; e.to = $('#ceto').value; m.querySelectorAll('[data-ce]').forEach(el => { const z = e.slots[+el.dataset.i]; if (!z) return; const k = el.dataset.ce; z[k] = k === 'd' ? +el.value : el.value; }); }
 
@@ -1227,7 +1277,7 @@ input[type=checkbox]{width:16px;height:16px}
   const subjRule = g => {
     const R = S.cfg.rules; const sv = R.subj && R.subj[g.key]; if (sv) return sv;
     const k = g.key; const has = id => S.cfg.books.some(x => x.id === id);
-    const pk = has('tulis-petak-kecil') ? 'tulis-petak-kecil' : R.petak, ss = has('tulis-small-square') ? 'tulis-small-square' : R.petak, g3 = has('tulis-garis3') ? 'tulis-garis3' : R.garis;
+    const pk = has('tulis-petak-kecil') ? 'tulis-petak-kecil' : R.petak, ss = has('tulis-small-square') ? 'tulis-small-square' : R.petak, g3 = has('tulis-half4') ? 'tulis-half4' : has('tulis-garis3') ? 'tulis-garis3' : R.garis;
     if (k === 'matematik') return { latihan: 'auto', tulis: pk, tulisKecil: R.petakBesar, tulisForm: ss, laporan: false };
     if (k === 'mengira') return { latihan: 'auto', tulis: R.petakBesar, tulisKecil: '', tulisForm: '', laporan: false };
     if (k === 'membaca') return { latihan: 'auto', tulis: 'none', tulisKecil: '', tulisForm: '', laporan: true };
@@ -1295,40 +1345,46 @@ input[type=checkbox]{width:16px;height:16px}
     const subs = new Map(L.STD_SUBJ.map(x => [x[0], { key: x[0], label: x[1], years: ['bm', 'english', 'matematik', 'sains', 'sejarah'].includes(x[0]) }]));
     S.cfg.classes.forEach(c => { const g = L.subjGroup(c.name); if (!subs.has(g.key)) subs.set(g.key, g); });
     const nbo = (v, blank) => `${blank ? `<option value="" ${!v ? 'selected' : ''}>${blank}</option>` : ''}<option value="none" ${v === 'none' ? 'selected' : ''}>Tiada buku tulis</option>${bookOpts('tulis', v)}`;
-    h = `<div class="card"><h2>Tetapkan buku ikut subjek</h2><p class="mut small" style="margin-top:0">Pilih buku apa yang pelajar dapat bagi setiap subjek. Buku latihan dipilih ikut tahap (cth. Latihan Matematik Tahun 4). Selepas ubah, tekan <b>Guna pada kelas</b> untuk kemas kini kelas sedia ada. Kelas baru dari import ikut tetapan ini. Pengecualian satu kelas boleh diubah di jadual Kelas &amp; buku di bawah.</p>
-      <div class="scroll"><table><tr><th>Subjek</th><th>Buku latihan</th><th>Buku tulis</th><th>Tahun 1 &amp; 2</th><th>Tingkatan</th><th>Buku laporan</th><th></th></tr>${[...subs.values()].map(g => { const r = subjRule(g); const k = esc(g.key); const n = S.cfg.classes.filter(c => L.subjGroup(c.name).key === g.key).length;
+    h = `<div class="card"><h2>Tetapan buku tulis</h2><p class="mut small" style="margin-top:0">Setiap baris ialah satu subjek. Pilih <b>buku tulis</b> yang dipakai oleh tahap berbeza (cth. Matematik: Tahun 1 &amp; 2 guna Buku Petak Besar, Tahun 3 – 6 guna Petak Kecil, Tingkatan guna Small Square). Buku latihan dipilih ikut tahap secara automatik (cth. Latihan Matematik Tahun 4). Tekan <b>Edit</b> pada satu baris untuk menukar, kemudian <b>Simpan</b>; buku pada kelas subjek itu dikemas kini serta-merta. Kelas baru dari import ikut tetapan ini. Pengecualian satu kelas boleh diubah di jadual Kelas &amp; buku di bawah.</p>
+      <div class="scroll"><table><tr><th rowspan="2">Subjek</th><th rowspan="2">Buku latihan</th><th colspan="3" style="text-align:center;border-bottom:1px solid var(--line)">Buku tulis yang dipakai oleh kelas…</th><th rowspan="2">Buku laporan</th><th rowspan="2"></th></tr><tr><th>Tahun 1 &amp; 2</th><th>Tahun 3 – 6<div class="small mut" style="font-weight:400">(juga untuk kelas tanpa tahun)</div></th><th>Tingkatan 1 – 5</th></tr>${[...subs.values()].map(g => { const r = subjRule(g); const k = esc(g.key); const n = S.cfg.classes.filter(c => L.subjGroup(c.name).key === g.key).length;
+      const ed = S.sredit === g.key; const rr = ed ? Object.assign({}, r, S.srdraft || {}) : r;
+      const bn = id => id === 'none' ? 'Tiada buku tulis' : !id ? 'Sama seperti Tahun 3 – 6' : (S.cfg.books.find(x => x.id === id) || {}).name || '—';
+      const cell = (f, v, blank) => !g.years && f !== 'tulis' ? '<span class="mut small">—</span>' : ed ? `<select data-act="sr" data-k="${k}" data-f="${f}">${nbo(v, f === 'tulis' ? '' : blank)}</select>` : esc(bn(f === 'tulis' ? v : v || ''));
       return `<tr><td><b>${esc(g.label)}</b><div class="small mut">${n} kelas</div></td>
-      <td><select data-act="sr" data-k="${k}" data-f="latihan"><option value="auto" ${r.latihan !== 'none' ? 'selected' : ''}>Ada (ikut tahap)</option><option value="none" ${r.latihan === 'none' ? 'selected' : ''}>Tiada</option></select></td>
-      <td><select data-act="sr" data-k="${k}" data-f="tulis">${nbo(r.tulis)}</select></td>
-      <td>${g.years ? `<select data-act="sr" data-k="${k}" data-f="tulisKecil">${nbo(r.tulisKecil, 'Sama seperti kiri')}</select>` : '<span class="mut small">—</span>'}</td>
-      <td>${g.years ? `<select data-act="sr" data-k="${k}" data-f="tulisForm">${nbo(r.tulisForm, 'Sama seperti kiri')}</select>` : '<span class="mut small">—</span>'}</td>
-      <td><select data-act="sr" data-k="${k}" data-f="laporan"><option value="" ${!r.laporan ? 'selected' : ''}>Tiada</option><option value="1" ${r.laporan ? 'selected' : ''}>Ada</option></select></td>
-      <td><button class="sm pri" data-act="srapply" data-k="${k}">Guna pada kelas</button></td></tr>`; }).join('')}</table></div>
-      <div class="row" style="margin-top:10px"><button class="pri sm" data-act="srapplyall">Guna semua tetapan pada semua kelas</button><label class="btnlike" style="cursor:pointer">Import senarai kelas &amp; cikgu (fail Lessons)<input type="file" id="lsnfile" accept=".xlsx,.xls,.csv" style="display:none"></label><label>Jenis buku laporan <select data-act="rule" data-r="laporan">${bookOpts('laporan', R.laporan)}</select></label></div>${S.lsn ? lsnPanel() : ''}</div>`;
+      <td>${ed ? `<select data-act="sr" data-k="${k}" data-f="latihan"><option value="auto" ${rr.latihan !== 'none' ? 'selected' : ''}>Ada (ikut tahap)</option><option value="none" ${rr.latihan === 'none' ? 'selected' : ''}>Tiada</option></select>` : rr.latihan === 'none' ? 'Tiada' : 'Ada (ikut tahap)'}</td>
+      <td>${cell('tulisKecil', rr.tulisKecil, 'Sama seperti Tahun 3 – 6')}</td>
+      <td>${cell('tulis', rr.tulis)}</td>
+      <td>${cell('tulisForm', rr.tulisForm, 'Sama seperti Tahun 3 – 6')}</td>
+      <td>${ed ? `<select data-act="sr" data-k="${k}" data-f="laporan"><option value="" ${!rr.laporan ? 'selected' : ''}>Tiada</option><option value="1" ${rr.laporan ? 'selected' : ''}>Ada</option></select>` : rr.laporan ? 'Ada' : 'Tiada'}</td>
+      <td style="white-space:nowrap">${ed ? `<button class="sm pri" data-act="srsave" data-k="${k}">Simpan</button> <button class="sm" data-act="srcancel">Batal</button>` : `<button class="sm" data-act="sredit" data-k="${k}">Edit</button>`}</td></tr>`; }).join('')}</table></div>
+</div>`;
     h += `<div class="card"><h2>Kelas &amp; buku</h2><div class="row"><input id="tcq" placeholder="Cari kelas…" value="${esc(S.f.tcq || '')}"><label class="chk"><input type="checkbox" id="tconly" ${only ? 'checked' : ''}> Hanya yang perlu disemak / belum lengkap</label></div>`;
     const cls = S.cfg.classes.filter(c => (!q || L.norm(c.name).includes(q)) && (!only || c.guessed || !c.exercise || !c.notebook)).sort((a, b) => a.name.localeCompare(b.name));
     if (!cls.length) h += '<p class="mut">Tiada kelas. Kelas dibina automatik bila import pelajar.</p>';
-    else h += `<div class="scroll"><table><tr><th>Kelas</th><th>Buku latihan</th><th>Buku tulis</th><th>Buku laporan</th><th></th></tr>${cls.map(c => `<tr><td><input data-act="cname" data-id="${esc(c.id)}" value="${esc(c.name)}" style="width:100%;min-width:180px">${c.guessed ? '<div class="small" style="color:var(--warn)">Tekaan, sila semak</div>' : ''}</td>
+    else h += `<div class="scroll"><table><tr><th>Kelas</th><th>Cikgu &amp; jadual</th><th>Buku latihan</th><th>Buku tulis</th><th></th></tr>${cls.map(c => `<tr><td><input data-act="cname" data-id="${esc(c.id)}" value="${esc(c.name)}" style="width:100%;min-width:180px">${c.guessed ? '<div class="small" style="color:var(--warn)">Tekaan, sila semak</div>' : ''}</td>
       <td class="small">${c.teacher ? '<b>' + esc(c.teacher) + '</b><br>' : ''}${schedText(c)}<br><a href="#" data-act="cedit" data-id="${esc(c.id)}">Ubah cikgu / jadual</a></td>
       <td><select data-act="cex" data-id="${esc(c.id)}"><option value="" ${!c.exercise ? 'selected' : ''}>— belum ditetapkan —</option><option value="none" ${c.exercise === 'none' ? 'selected' : ''}>Tiada</option>${bookOpts('latihan', c.exercise)}</select></td>
       <td><select data-act="cnb" data-id="${esc(c.id)}"><option value="" ${!c.notebook ? 'selected' : ''}>— belum ditetapkan —</option><option value="none" ${c.notebook === 'none' ? 'selected' : ''}>Tiada buku tulis</option>${bookOpts('tulis', c.notebook)}</select></td>
-      <td><select data-act="clp" data-id="${esc(c.id)}"><option value="">Tiada</option>${bookOpts('laporan', c.laporan)}</select></td>
       <td>${stuInClass(c) ? '' : `<button class="sm red" data-act="delclass" data-id="${esc(c.id)}">Padam</button>`}</td></tr>`).join('')}</table></div>`;
     h += `<div class="row" style="margin-top:10px"><input id="newclass" placeholder="Tambah kelas secara manual" class="grow"><button data-act="addclass">Tambah kelas</button></div></div>`;
-    const CATS = ['Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3', 'Tingkatan 4', 'Tingkatan 5', 'Lain-lain (Membaca, Mengira, Jawi, UPKK)', 'Buku tulis'];
+    const CATS = ['Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3', 'Tingkatan 4', 'Tingkatan 5', 'UPKK', '3M (Mengira, Membaca, Reading, Menulis, Jawi)', 'Buku tulis'];
+    const M3 = [['Mengira', /mengira/], ['Membaca', /membaca/], ['Reading', /reading/], ['Menulis', /menulis/], ['Jawi', /jawi/]];
+    const M3K = '3M (Mengira, Membaca, Reading, Menulis, Jawi)'; const isUpkk = b => b.kind !== 'tulis' && b.kind !== 'laporan' && (/upkk|sirah|akidah|ibadah|arab/.test(L.norm((b.subject || '') + ' ' + b.name)) || /^upkk/i.test(lvOf(b)));
+    const is3m = b => b.kind !== 'tulis' && b.kind !== 'laporan' && (M3.some(m => m[1].test(L.norm((b.subject || '') + ' ' + b.name))) || /^(level|3m)/i.test(lvOf(b)));
+    const m3sub = b => (M3.find(m => m[1].test(L.norm((b.subject || '') + ' ' + b.name))) || [''])[0];
     const lvOf = b => b.level || L.canonClass(b.name).level || '';
-    const catOf = b => b.kind === 'tulis' ? 'Buku tulis' : (b.kind === 'latihan' && CATS.includes(lvOf(b))) ? lvOf(b) : 'Lain-lain (Membaca, Mengira, Jawi, UPKK)';
+    const catOf = b => (b.kind === 'tulis' || b.kind === 'laporan') ? 'Buku tulis' : isUpkk(b) ? 'UPKK' : is3m(b) ? M3K : (b.kind === 'latihan' && CATS.includes(lvOf(b))) ? lvOf(b) : M3K;
     const unusedBooks = S.cfg.books.filter(b => { const st = D.stockMap.get(b.id); return b.kind !== 'tulis' && !usedBooks.has(b.id) && !(st && (st.inn || st.out)); });
     const bq = L.norm(S.f.bkq || ''); const cnt = {}; S.cfg.books.forEach(b => { const k = catOf(b); cnt[k] = (cnt[k] || 0) + 1; });
     let bsel = S.f.bkl; if (!bsel || (bsel !== '*' && !CATS.includes(bsel))) bsel = CATS.find(c => cnt[c]) || '*';
-    const shown = S.cfg.books.filter(b => (bq ? L.norm(b.name + ' ' + (b.publisher || '')).includes(bq) : (bsel === '*' || catOf(b) === bsel))).sort((x, y) => (x.subject || '').localeCompare(y.subject || '') || x.name.localeCompare(y.name));
+    const msel = S.f.bkm || ''; const shown = S.cfg.books.filter(b => (bq ? L.norm(b.name + ' ' + (b.publisher || '')).includes(bq) : (bsel === '*' || catOf(b) === bsel) && (bsel !== M3K || !msel || m3sub(b) === msel))).sort((x, y) => (x.subject || '').localeCompare(y.subject || '') || x.name.localeCompare(y.name));
     const bchip = (v, label, n, on) => `<button class="chip ${on ? 'on' : ''} ${n ? '' : 'zero'}" data-act="bkl" data-v="${esc(v)}">${esc(label)} <span class="cnt">${n}</span></button>`;
     h += `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Senarai buku</h2><input id="bkq" placeholder="Cari buku / penerbit…" value="${esc(S.f.bkq || '')}">${unusedBooks.length ? `<button class="sm red" data-act="delunused">Padam buku tak digunakan (${unusedBooks.length})</button>` : ''}<button class="pri sm" data-act="newbook">+ Tambah buku</button></div>
       <p class="mut small" style="margin:2px 0 8px">Pilih kelas untuk lihat buku bagi kelas itu. Buku "tak digunakan" ialah buku yang belum dipautkan kepada mana-mana kelas dan belum ada stok atau agihan.</p>
-      <div class="chips" style="margin-bottom:10px">${CATS.map(c => bchip(c, c.replace(/ \(.*\)/, ''), cnt[c] || 0, !bq && bsel === c)).join('')}${bchip('*', 'Semua', S.cfg.books.length, !bq && bsel === '*')}</div>
+      <div class="chips" style="margin-bottom:10px">${CATS.map(c => bchip(c, c === 'Buku tulis' ? 'Buku tulis & laporan' : c.replace(/ \(.*\)/, ''), cnt[c] || 0, !bq && bsel === c)).join('')}${bchip('*', 'Semua', S.cfg.books.length, !bq && bsel === '*')}</div>${!bq && bsel === M3K ? `<div class="chips" style="margin:-4px 0 10px 12px"><button class="chip ${msel ? '' : 'on'}" data-act="bkm" data-v="">Semua 3M</button>${M3.map(m => `<button class="chip ${msel === m[0] ? 'on' : ''}" data-act="bkm" data-v="${m[0]}">${m[0]} <span class="cnt">${S.cfg.books.filter(b => catOf(b) === M3K && m3sub(b) === m[0]).length}</span></button>`).join('')}</div>` : ''}
       ${shown.length ? `<div class="scroll"><table><tr><th>Gambar</th><th>Subjek</th><th>Nama buku</th><th>Penerbit</th><th>Tahap</th><th>Jenis</th><th class="n" title="Bila baki stok kurang daripada nombor ini, sistem beri amaran dan cadang beli">Amaran bila baki kurang dari</th><th></th></tr>${shown.map(b => {
       const st = D.stockMap.get(b.id); const inUse = usedBooks.has(b.id) || (st && (st.inn || st.out));
-      return `<tr><td style="white-space:nowrap">${thumb(b, 44)}<label class="sm btnlike" style="cursor:pointer;display:inline-block;margin-left:4px">${S.img[b.id] ? 'Tukar' : 'Ambil gambar'}<input type="file" accept="image/*" capture="environment" data-act="bimg" data-id="${esc(b.id)}" style="display:none"></label>${S.img[b.id] ? ` <button class="sm" data-act="bimgdel" data-id="${esc(b.id)}">Buang</button>` : ''}</td><td><select data-act="bsubj" data-id="${esc(b.id)}">${optList(SUBJ, b.subject, '—')}</select></td><td><input data-act="bname" data-id="${esc(b.id)}" value="${esc(b.name)}" style="width:100%;min-width:180px"></td><td><input data-act="bpub" data-id="${esc(b.id)}" value="${esc(b.publisher || '')}" placeholder="${b.kind === 'latihan' ? 'Kota Ilmu' : b.kind === 'tulis' ? 'Tiada penerbit' : 'Penerbit (pilihan)'}" style="width:100%;min-width:130px"></td><td><select data-act="blvl" data-id="${esc(b.id)}">${optList(LEVELS, b.level, '—')}</select></td><td>${KIND[b.kind] || b.kind}</td><td class="n"><input type="number" min="0" data-act="bmin" data-id="${esc(b.id)}" value="${b.min}" style="width:80px"></td><td>${inUse ? '' : `<button class="sm red" data-act="delbook" data-id="${esc(b.id)}">Padam</button>`}</td></tr>`;
+      return `<tr><td style="white-space:nowrap">${thumb(b, 44)}<label class="sm btnlike" style="cursor:pointer;display:inline-block;margin-left:4px">${S.img[b.id] ? 'Tukar' : 'Ambil gambar'}<input type="file" accept="image/*" capture="environment" data-act="bimg" data-id="${esc(b.id)}" style="display:none"></label>${S.img[b.id] ? ` <button class="sm" data-act="bimgdel" data-id="${esc(b.id)}">Buang</button>` : ''}</td><td><select data-act="bsubj" data-id="${esc(b.id)}">${optList(SUBJ, b.subject, '—')}</select></td><td><input data-act="bname" data-id="${esc(b.id)}" value="${esc(b.name)}" style="width:100%;min-width:180px"></td><td><input data-act="bpub" data-id="${esc(b.id)}" value="${esc(b.publisher || '')}" placeholder="${b.kind === 'latihan' ? 'Kota Ilmu' : b.kind === 'tulis' ? 'Tiada penerbit' : 'Penerbit (pilihan)'}" style="width:100%;min-width:130px"></td><td><select data-act="blvl" data-id="${esc(b.id)}">${optList(LEVELS, b.level, '—')}</select></td><td>${KIND[b.kind] || b.kind}</td><td class="n"><input type="number" min="0" data-act="bmin" data-id="${esc(b.id)}" value="${b.min}" style="width:80px"></td><td><button class="sm red" data-act="delbook" data-id="${esc(b.id)}">Padam</button></td></tr>`;
     }).join('')}</table></div>` : '<p class="mut">Tiada buku dalam kategori ini.</p>'}
       </div>`;
     return h;
@@ -1413,7 +1469,7 @@ input[type=checkbox]{width:16px;height:16px}
   document.addEventListener('click', async e => {
     const t = e.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT' || t.tagName === 'INPUT' && t.type !== 'checkbox') return;
     const a = t.dataset.act, id = t.dataset.id;
-    if (a === 'tab') { e.preventDefault(); S.tab = t.dataset.v; render(); window.scrollTo(0, 0); }
+    if (a === 'tab') { e.preventDefault(); S.tab = t.dataset.v; if (S.tab === 'sedia') S.sdate = today(); if (S.tab === 'agihan') S.date = today(); render(); window.scrollTo(0, 0); }
     else if (a === 'close') closeModal();
     else if (a === 'cedit') { e.preventDefault(); S.ce = null; classEditor(id); }
     else if (a === 'ceadd') { ceRead(); S.ce.slots.push({ d: 1, s: '20:00', e: '21:00', room: '' }); classEditor(S.ce.id); }
@@ -1423,15 +1479,17 @@ input[type=checkbox]{width:16px;height:16px}
       ceRead(); const e2 = S.ce; const c = S.cfg.classes.find(x => x.id === e2.id); if (!c) return;
       c.sched = e2.slots.filter(z => z.s).map(z => ({ d: z.d, s: z.s, e: z.e || '', room: (z.room || '').trim() })).sort((a, b) => a.d - b.d || a.s.localeCompare(b.s));
       c.teacher = e2.teacher || ''; c.from = e2.from || ''; c.to = e2.to || ''; if (!c.teacher) delete c.teacher; if (!c.from) delete c.from; if (!c.to) delete c.to;
-      S.ce = null; closeModal(); await saveCfg(); render(); toast('Cikgu & jadual kelas disimpan.');
+      S.ce = null; const ns = syncTeachers(); closeModal(); render(); toast('Cikgu & jadual kelas disimpan.'); await saveCfg(); if (ns) await saveTeachers();
     }
+    else if (a === 'tmadd') teachAddModal();
+    else if (a === 'tmsave') tmSave();
     else if (a === 'lsnapply') applyLessons();
     else if (a === 'lsncancel') { S.lsn = null; render(); }
     else if (a === 'tdelall') { const n = S.teachers.length, keep = S.teachers.filter(t => S.issues.some(i => i.teacherId === t.id)).length; modal(`<h2>Padam semua cikgu?</h2><p>${n - keep} cikgu akan dipadam daripada senarai dan kaitan cikgu pada semua kelas dibuang.${keep ? ` ${keep} cikgu yang sudah ada rekod buku kekal supaya rekod tidak hilang (boleh dinyahaktifkan).` : ''} Jadual kelas kekal.</p><div class="row"><button class="red" data-act="tdelallyes">Ya, padam</button><button data-act="close">Tidak</button></div>`); }
     else if (a === 'tdelallyes') { const keepIds = new Set(S.issues.filter(i => i.teacherId).map(i => i.teacherId)); const before = S.teachers.length; S.teachers = S.teachers.filter(t => keepIds.has(t.id)); S.cfg.classes.forEach(c => { delete c.teacher; delete c.teacherId; }); closeModal(); render(); await saveTeachers(); await saveCfg(); toast((before - S.teachers.length) + ' cikgu dipadam.'); }
 
     else if (a === 'sel') { if (t.checked) S.sel.add(t.dataset.k); else S.sel.delete(t.dataset.k); render(); }
-    else if (a === 'delunused') { const D2 = derive(); const used = new Set(); S.cfg.classes.forEach(c => { used.add(c.exercise); used.add(c.notebook); used.add(c.laporan); }); const n = S.cfg.books.filter(b => b.kind !== 'tulis' && !used.has(b.id) && !(D2.stockMap.get(b.id) && (D2.stockMap.get(b.id).inn || D2.stockMap.get(b.id).out))).length; modal(`<h2>Padam ${n} buku tak digunakan?</h2><p>Buku yang belum dipautkan kepada mana-mana kelas dan belum ada stok atau agihan akan dipadam. Buku tulis dan buku yang sedang digunakan tidak disentuh.</p><div class="row"><button class="red" data-act="delunusedyes">Ya, padam</button><button data-act="close">Tidak</button></div>`); }
+    else if (a === 'delunused') { const D2 = derive(); const used = new Set(); S.cfg.classes.forEach(c => { used.add(c.exercise); used.add(c.notebook); used.add(c.laporan); }); const n = S.cfg.books.filter(b => b.kind !== 'tulis' && !used.has(b.id) && !(D2.stockMap.get(b.id) && (D2.stockMap.get(b.id).inn || D2.stockMap.get(b.id).out))).length; const lst = S.cfg.books.filter(b => b.kind !== 'tulis' && !used.has(b.id) && !(D2.stockMap.get(b.id) && (D2.stockMap.get(b.id).inn || D2.stockMap.get(b.id).out))).sort((x, y) => x.name.localeCompare(y.name)); modal(`<h2>Padam ${n} buku tak digunakan?</h2><p>Buku yang belum dipautkan kepada mana-mana kelas dan belum ada stok atau agihan akan dipadam. Buku tulis dan buku yang sedang digunakan tidak disentuh. Senarai yang akan dipadam:</p><div class="scroll" style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0 10px">${lst.map(b => `<div class="small">${esc(b.name)}${b.publisher ? ' <span class="mut">· ' + esc(b.publisher) + '</span>' : ''}</div>`).join('') || '<span class="mut small">Tiada</span>'}</div><div class="row"><button class="red" data-act="delunusedyes">Ya, padam</button><button data-act="close">Tidak</button></div>`); }
     else if (a === 'delunusedyes') { const D2 = derive(); const used = new Set(); S.cfg.classes.forEach(c => { used.add(c.exercise); used.add(c.notebook); used.add(c.laporan); }); const before = S.cfg.books.length; S.cfg.books = S.cfg.books.filter(b => b.kind === 'tulis' || used.has(b.id) || (D2.stockMap.get(b.id) && (D2.stockMap.get(b.id).inn || D2.stockMap.get(b.id).out))); closeModal(); render(); await saveCfg(); toast((before - S.cfg.books.length) + ' buku dipadam.'); }
     else if (a === 'bkl') { S.f.bkl = t.dataset.v; S.f.bkq = ''; render(); }
     else if (a === 'agg') { S.f.agg = S.f.agg === t.dataset.v ? '' : t.dataset.v; S.f.ags = ''; render(); }
@@ -1464,7 +1522,7 @@ input[type=checkbox]{width:16px;height:16px}
     else if (a === 'tadd') { const v = $('#tname').value; const r = await addTeachers([v]); if (!r.n) { toast(r.skip ? 'Cikgu itu sudah ada.' : 'Masukkan nama cikgu.'); return; } render(); toast('Cikgu ditambah'); }
     else if (a === 'tpastebox') { S.f.tpaste = !S.f.tpaste; render(); }
     else if (a === 'tbulk') { const r = await addTeachers($('#tpaste').value.split(/[\n;,\t]/)); if (!r.n) { toast('Tiada nama baharu.'); return; } S.f.tpaste = false; render(); toast(r.n + ' cikgu ditambah' + (r.skip ? '; ' + r.skip + ' dilangkau (sudah ada)' : '')); }
-    else if (a === 'tdel') { S.teachers = S.teachers.filter(t => t.id !== id); await saveTeachers(); render(); }
+    else if (a === 'tdel') { S.teachers = S.teachers.filter(t => t.id !== id); render(); await saveTeachers(); }
     else if (a === 'ttoggle') { const t = S.teachers.find(x => x.id === id); if (t) { t.active = t.active === false; await saveTeachers(); render(); } }
     else if (a === 'cgrecord') {
       const D = derive(); const t = S.teachers.find(x => x.id === $('#cgt').value); const b = D.bookMap.get($('#cgb').value); const q = parseInt($('#cgq').value, 10);
@@ -1501,22 +1559,26 @@ input[type=checkbox]{width:16px;height:16px}
       const q = parseInt($('#msq').value, 10); if (!q) { toast('Masukkan bilangan.'); return; }
       const mv = { id: 'm' + uid(), bookId: id, qty: q, date: $('#msd').value || today(), note: $('#msn').value.trim(), ts: Date.now() }; closeModal(); await putMove(mv); toast('Stok disimpan'); render();
     }
-    else if (a === 'delmove') { await delMove(id); movesModal(S.mb); render(); toast('Rekod stok dipadam'); }
+    else if (a === 'delmove') { const p = delMove(id); movesModal(S.mb); render(); toast('Rekod stok dipadam'); await p; }
     else if (a === 'pastebox') { S.f.paste = !S.f.paste; render(); }
     else if (a === 'readpaste') { const v = $('#imptext').value; if (!v.trim()) return; loadImp({ 'Tampal': L.parseDelimited(v) }, 'Data ditampal'); }
     else if (a === 'cancelimp') { S.imp = null; render(); }
     else if (a === 'doimport') doImport();
     else if (a === 'toggleactive') { const s = S.students.find(x => x.id === id); if (s) { await putStudent(Object.assign({}, s, { active: s.active === false })); render(); } }
     else if (a === 'undo') modal(`<h2>Batalkan agihan ini?</h2><p>Buku akan dikira semula sebagai stok.</p><div class="row"><button class="pri" data-act="undoyes" data-id="${esc(id)}">Ya, batalkan</button><button data-act="close">Tidak</button></div>`);
-    else if (a === 'undoyes') { closeModal(); await delIssue(id); render(); toast('Agihan dibatalkan'); }
+    else if (a === 'undoyes') { closeModal(); const p = delIssue(id); render(); toast('Agihan dibatalkan'); await p; }
     else if (a === 'copylog') { const q = L.norm(S.f.rq || ''); const rows = S.issues.filter(i => !q || L.norm(i.studentName + ' ' + i.className + ' ' + i.bookName).includes(q)).sort((a, b) => (a.date || '').localeCompare(b.date || '')); copyText(['Tarikh\tPelajar\tKelas\tBuku\tDiberi oleh'].concat(rows.map(i => [fmt(i.date), i.studentName, i.className, i.bookName, i.by || ''].join('\t'))).join('\n')); }
     else if (a === 'copybuy') { const D = derive(); copyText(['Buku\tBaki\tBelum agih\tKurang\tCadangan beli'].concat(D.stock.rows.filter(r => r.used && r.suggest > 0).map(r => [r.book.name, r.balance, r.demand, r.shortage, r.suggest].join('\t'))).join('\n')); }
     else if (a === 'addclass') { const v = $('#newclass').value.trim(); if (!v) return; const cc = L.canonClass(v); if (S.cfg.classes.some(c => c.key === cc.key)) { toast('Kelas itu sudah ada.'); return; } const bk = booksForClass(cc.name); const nc2 = { id: 'c' + uid(), key: cc.key, name: cc.name, exercise: bk.ex, notebook: bk.nb, laporan: bk.lp, guessed: bk.guessed }; S.cfg.classes.push(nc2); await saveCfg(); render(); S.ce = null; classEditor(nc2.id); }
     else if (a === 'srapplyall') { S.cfg.classes.forEach(c => { const b = booksForClass(c.name); c.exercise = b.ex; c.notebook = b.nb; c.laporan = b.lp; c.guessed = false; }); await saveCfg(); toast(S.cfg.classes.length + ' kelas dikemas kini.'); render(); }
-    else if (a === 'srapply') { await applySubj(t.dataset.k); }
-    else if (a === 'delclass') { S.cfg.classes = S.cfg.classes.filter(c => c.id !== id); await saveCfg(); render(); }
-    else if (a === 'bimgdel') { delete S.img[id]; await write(() => Store.remove('config', 'img-' + id)); render(); }
-    else if (a === 'delbook') { S.cfg.books = S.cfg.books.filter(b => b.id !== id); await saveCfg(); render(); }
+    else if (a === 'sredit') { S.sredit = t.dataset.k; S.srdraft = {}; render(); }
+    else if (a === 'srcancel') { S.sredit = null; S.srdraft = {}; render(); }
+    else if (a === 'srsave') { const key = t.dataset.k; setSubjRule(key, S.srdraft || {}); let n = 0; S.cfg.classes.forEach(c => { if (L.subjGroup(c.name).key !== key) return; const b = booksForClass(c.name); c.exercise = b.ex; c.notebook = b.nb; c.laporan = b.lp; c.guessed = false; n++; }); S.sredit = null; S.srdraft = {}; render(); toast('Disimpan' + (n ? ' dan digunakan pada ' + n + ' kelas.' : '.')); await saveCfg(); }
+    else if (a === 'delclass') { S.cfg.classes = S.cfg.classes.filter(c => c.id !== id); render(); await saveCfg(); }
+    else if (a === 'bimgdel') { delete S.img[id]; render(); await write(() => Store.remove('config', 'img-' + id)); }
+    else if (a === 'delbook') { const D2 = derive(); const st = D2.stockMap.get(id); if (st && (st.inn || st.out)) { toast('Buku ini ada rekod stok atau agihan, tak boleh dipadam.'); return; } const nuse = S.cfg.classes.filter(c => c.exercise === id || c.notebook === id || c.laporan === id).length; if (nuse) { modal(`<h2>Padam buku ini?</h2><p>Buku ini dipilih untuk <b>${nuse}</b> kelas. Jika dipadam, pilihan buku pada kelas itu jadi "belum ditetapkan".</p><div class="row"><button class="red" data-act="delbookyes" data-id="${esc(id)}">Ya, padam</button><button data-act="close">Batal</button></div>`); return; } S.cfg.books = S.cfg.books.filter(b => b.id !== id); render(); await saveCfg(); }
+    else if (a === 'delbookyes') { S.cfg.classes.forEach(c => { if (c.exercise === id) c.exercise = ''; if (c.notebook === id) c.notebook = ''; if (c.laporan === id) c.laporan = ''; }); S.cfg.books = S.cfg.books.filter(b => b.id !== id); closeModal(); render(); await saveCfg(); }
+    else if (a === 'bkm') { S.f.bkm = t.dataset.v; render(); }
   });
   document.addEventListener('change', async e => {
     const t = e.target; const a = t.dataset && t.dataset.act; const id = t.dataset && t.dataset.id;
@@ -1553,7 +1615,7 @@ input[type=checkbox]{width:16px;height:16px}
     }
     if (a === 'wadate') { S.wa.rows[+t.dataset.i].date = t.value; return; }
     if (a === 'waby') { S.wa.rows[+t.dataset.i].by = t.value; return; }
-    if (a === 'sr') { setSubjRule(t.dataset.k, { [t.dataset.f]: t.dataset.f === 'laporan' ? t.value === '1' : t.value }); await saveCfg(); render(); return; }
+    if (a === 'sr') { S.srdraft = S.srdraft || {}; S.srdraft[t.dataset.f] = t.dataset.f === 'laporan' ? t.value === '1' : t.value; return; }
     if (a === 'rule') { S.cfg.rules[t.dataset.r] = t.value; await saveCfg(); }
     else if (a === 'cname') { const c = S.cfg.classes.find(x => x.id === id); if (c && t.value.trim()) { c.name = t.value.trim(); await saveCfg(); } }
     else if (a === 'cex') { const c = S.cfg.classes.find(x => x.id === id); if (c) { c.exercise = t.value || null; c.guessed = false; await saveCfg(); render(); } }
