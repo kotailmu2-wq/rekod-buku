@@ -895,6 +895,7 @@ body.sidecol aside{display:none}
     S.teachers = c.teachers && c.teachers.v ? c.teachers.v : [];
     if (syncTeachers()) S.needTsync = true;
     S.prep = {}; Object.keys(c).forEach(k => { if (k.indexOf('prep-') === 0) S.prep[k.slice(5)] = c[k].v || []; });
+    S.lpTag = (c['lp-tag'] && c['lp-tag'].v) || [];
     S.students = d.students || []; S.issues = d.issues || []; S.moves = d.moves || [];
   }
   async function seedOnce() { if (S.needTsync) { S.needTsync = false; await saveTeachers(); } if (S.needPreset) { S.needPreset = false; await saveCfg(); } if (S.needSeed3) { S.needSeed3 = false; await saveCfg(); await putMany('config', [{ id: 'seed3', v: 1 }]); } if (!S.needSeed) return; S.needSeed = false; await saveCfg(); await putMany('config', [{ id: 'seed2', v: 1 }]); }
@@ -1197,7 +1198,27 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     return out;
   }
   const sbadge = st => st === 'diberi' ? '<span class="pill" style="background:#e3f6ea;color:#1b7a43">Sudah diberi</span>' : st === 'sedia' ? '<span class="pill" style="background:#e5eefc;color:#2455b8">Sudah disediakan</span>' : '<span class="pill" style="background:#fdeedd;color:#b25e09">Belum disediakan</span>';
+  const lpModeBar = m => `<div class="chips" style="margin:0 0 10px"><button class="chip ${m === 'tag' ? 'on' : ''}" data-act="lpm" data-v="tag">Senarai buku laporan &amp; tag</button><button class="chip ${m === 'sedia' ? 'on' : ''}" data-act="lpm" data-v="sedia">Rekod disediakan</button></div>`;
+  function vLaporanTag(D) {
+    const q = L.norm(S.f.lpq || ''); const done = new Set(S.lpTag || []); const rows = [];
+    S.students.filter(s => s.active !== false && !(s.skip || []).includes('*')).forEach(s => {
+      const g = (s.classes || []).map(cn => L.canonClass(cn)).filter(cc => !(s.skip || []).includes(cc.key) && ['membaca', 'reading'].includes(L.subjGroup(cc.name).key)).map(cc => { const c = D.idx.get(cc.key); const nm = c ? c.name : cc.name; return { nm, o: L.classGroup(nm) }; });
+      if (!g.length) return; if (q && !L.norm(s.name).includes(q)) return;
+      g.sort((a, b) => a.o.order - b.o.order || (a.o.sub == null ? 9 : a.o.sub) - (b.o.sub == null ? 9 : b.o.sub));
+      rows.push({ s, g, ok: done.has(s.key), first: g[0].o.order * 100 + (g[0].o.sub == null ? 9 : g[0].o.sub) });
+    });
+    rows.sort((a, b) => a.first - b.first || a.s.name.localeCompare(b.s.name));
+    const nOk = rows.filter(r => r.ok).length;
+    let h = `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Buku laporan membaca</h2><input id="lpq" placeholder="Cari nama pelajar…" value="${esc(S.f.lpq || '')}" style="width:220px"></div>` + lpModeBar('tag')
+      + `<p class="mut small" style="margin:0 0 8px">Satu baris bagi setiap pelajar. Tick bila buku laporan <b>sudah ada dan sudah ditag</b>. Yang belum tick = perlu buat buku baharu. Pelajar yang ambil 2 group, kedua-dua group tertera supaya tag tidak tersalah.</p>`
+      + `<p style="margin:0 0 8px"><b>${rows.length - nOk}</b> perlu buat baru · <b>${nOk}</b> sudah ada &amp; ditag · jumlah ${rows.length}</p>`;
+    if (!rows.length) return h + '<p class="mut">Tiada pelajar kelas Membaca / Reading.</p></div>';
+    const row = r => `<tr><td><input type="checkbox" data-act="lptag" data-k="${esc(r.s.key)}" ${r.ok ? 'checked' : ''}></td><td>${esc(r.s.name)}</td><td>${r.g.map(x => `<span class="pill">${esc(shortCls(x.nm))}</span>`).join(' ')}</td><td class="small">${r.ok ? '<span class="done">✓ sudah ada &amp; ditag</span>' : '<span class="tag warn">buat baru</span>'}</td></tr>`;
+    h += '<div class="scroll"><table><tr><th style="width:36px"></th><th>Pelajar</th><th>Group</th><th>Status</th></tr>' + rows.filter(r => !r.ok).map(row).join('') + rows.filter(r => r.ok).map(row).join('') + '</table></div></div>';
+    return h;
+  }
   function vLaporan(D) {
+    if ((S.f.lpm || 'tag') === 'tag') return vLaporanTag(D);
     const q = L.norm(S.f.lpq || ''); const sel = S.lpSel || (S.lpSel = new Set());
     const pend = allPending(D); const cm = new Map();
     const grp = (k, nm) => { let o = cm.get(k); if (!o) { const g = L.classGroup(nm); o = { k, name: nm, order: g.order, sub: g.sub == null ? 9 : g.sub, p: [], d: [] }; cm.set(k, o); } return o; };
@@ -1207,7 +1228,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     const nP = cls.reduce((n, c) => n + c.p.length, 0), nD = cls.reduce((n, c) => n + c.d.length, 0);
     const sc = S.f.lpc && cm.has(S.f.lpc) ? S.f.lpc : '';
     const show = sc ? cls.filter(c => c.k === sc) : cls;
-    let h = `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Buku laporan (simpan di pusat tuisyen)</h2><input id="lpq" placeholder="Cari nama pelajar…" value="${esc(S.f.lpq || '')}" style="width:220px"></div>
+    let h = `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Buku laporan (simpan di pusat tuisyen)</h2><input id="lpq" placeholder="Cari nama pelajar…" value="${esc(S.f.lpq || '')}" style="width:220px"></div>` + lpModeBar('sedia') + `
       <p class="mut small" style="margin:6px 0 8px">Buku laporan tidak diberi kepada pelajar. Ia disediakan dan disimpan di pusat tuisyen, satu buku bagi setiap pelajar kelas Membaca dan Reading. Di bawah setiap group: pelajar yang <b>belum disediakan</b> di atas, dan yang <b>sudah disediakan</b> di bawah. Tanda pelajar yang bukunya sudah siap, kemudian tekan <b>Rekod disediakan</b>.</p>`;
     if (!cls.length) return h + '<p class="mut">Tiada buku laporan. Pastikan kelas Membaca / Reading ada buku laporan di tab Tetapan.</p></div>';
     h += `<div class="chips" style="margin:0 0 10px"><button class="chip ${sc ? '' : 'on'}" data-act="lpc" data-v="">Semua group <span class="cnt">${nP} belum</span></button>${cls.map(c => `<button class="chip ${sc === c.k ? 'on' : ''}" data-act="lpc" data-v="${esc(c.k)}">${esc(shortCls(c.name))} <span class="cnt">${c.p.length}</span></button>`).join('')}</div>`;
@@ -1825,6 +1846,8 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     else if (a === 'lpselg') { S.lpSel = S.lpSel || new Set(); t.dataset.ks.split('\n').forEach(k => { if (t.checked) S.lpSel.add(k); else S.lpSel.delete(k); }); render(); }
     else if (a === 'lpnone') { S.lpSel = new Set(); render(); }
     else if (a === 'lpc') { S.f.lpc = t.dataset.v; render(); }
+    else if (a === 'lpm') { S.f.lpm = t.dataset.v; render(); }
+    else if (a === 'lptag') { const k = t.dataset.k; const set = new Set(S.lpTag || []); if (t.checked) set.add(k); else set.delete(k); S.lpTag = [...set]; render(); await putMany('config', [{ id: 'lp-tag', v: S.lpTag }]); }
     else if (a === 'lpgo') { const D = derive(); const pend = allPending(D); const ks = [...(S.lpSel || [])].filter(k => pend.has(k)); if (!ks.length) { toast('Tanda pelajar dahulu.'); return; } const date = S.f.lpd || today(); const n = await recordIssues(ks.map(ik => ({ ik, date, by: '' }))); if (n > 0) { ks.forEach(k => S.lpSel.delete(k)); render(); toast(n + ' buku laporan direkod disediakan.'); } }
     else if (a === 'tcl') { S.f.tcl = t.dataset.v; render(); }
     else if (a === 'rview') { S.f.rview = t.dataset.v; render(); }
