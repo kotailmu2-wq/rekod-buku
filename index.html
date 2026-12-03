@@ -530,10 +530,11 @@ body.sidecol aside{display:none}
 
   // Buku cikgu: setiap kelas yang ada cikgu → 1 buku subjek (latihan) bagi setiap cikgu kelas itu.
   const teacherKey = (name, classKey) => 'G|' + norm(name) + '|' + classKey;
+  const NO_TEACHER_BOOKS = new Set(['lat-membaca', 'lat-mengira', 'lat-reading', 'lat-menulis']); // buku 3M tidak diberi kepada cikgu
   function teacherReqs(classes, asOf) {
     const out = [];
     (classes || []).forEach(c => {
-      if (!c.teacher || !c.exercise || c.exercise === 'none') return;
+      if (!c.teacher || !c.exercise || c.exercise === 'none' || NO_TEACHER_BOOKS.has(c.exercise)) return;
       String(c.teacher).split(',').map(x => x.replace(/\s+/g, ' ').trim()).filter(x => x.length > 1).forEach(n => out.push({ teacher: n, classKey: c.key, className: c.name, bookId: c.exercise, key: teacherKey(n, c.key) }));
     });
     for (const ex of EXTRAS) {
