@@ -811,6 +811,7 @@ body.sidecol aside{display:none}
       { id: 'tulis-garis1', name: 'Buku Garis 1', kind: 'tulis', min: 10 },
       { id: 'tulis-garis3', name: 'Buku Garis 3', kind: 'tulis', min: 10 },
       { id: 'tulis-half4', name: 'Buku Half 4 Line', kind: 'tulis', min: 10 },
+      { id: 'tulis-jawi', name: 'Buku Tulis Jawi', kind: 'tulis', min: 10 },
       { id: 'laporan-membaca', name: 'Buku Laporan Membaca', kind: 'laporan', min: 10 }
     ].concat(defaultLatihan()),
     classes: [],
@@ -878,6 +879,16 @@ body.sidecol aside{display:none}
     R.subj = Object.assign(R.subj || {}, subj); R.presetV2 = 1;
     S.cfg.classes.forEach(c => { const b = booksForClass(c.name); c.exercise = b.ex; c.notebook = b.nb; c.laporan = b.lp; c.guessed = false; });
   }
+  // Buku tulis Jawi untuk kelas Jawi dan UPKK (ditetapkan sekali sahaja, 4 Dis 2026)
+  const JAWI_KEYS = ['jawi', 'upkk-ibadah', 'upkk-akidah', 'upkk-sirah', 'upkk-bahasa arab'];
+  function applyPresetV3() {
+    const R = S.cfg.rules; let b = S.cfg.books.find(x => x.id === 'tulis-jawi' || L.norm(x.name) === L.norm('Buku Tulis Jawi'));
+    if (!b) { b = { id: 'tulis-jawi', name: 'Buku Tulis Jawi', kind: 'tulis', min: 10 }; S.cfg.books.push(b); }
+    R.subj = R.subj || {};
+    JAWI_KEYS.forEach(k => { R.subj[k] = Object.assign({ latihan: 'auto', tulisKecil: '', tulisForm: '', laporan: false }, R.subj[k] || {}, { tulis: b.id }); });
+    S.cfg.classes.forEach(c => { if (JAWI_KEYS.indexOf(L.subjGroup(c.name).key) >= 0) c.notebook = b.id; });
+    R.presetV3 = 1;
+  }
   function syncTeachers() {
     const have = new Set(S.teachers.map(t => L.norm(t.name))); let n = 0;
     S.cfg.classes.forEach(c => { const nm = String(c.teacher || '').replace(/\s+/g, ' ').trim(); if (!nm || nm.length < 2 || have.has(L.norm(nm))) return; S.teachers.push({ id: 't' + uid(), name: nm, active: true }); have.add(L.norm(nm)); n++; });
@@ -892,6 +903,7 @@ body.sidecol aside{display:none}
     S.needSeed3 = !c.seed3; if (S.needSeed3) mergeStok();
     S.cfg.books.forEach(b => { if (b.kind === 'latihan' && b.publisher === undefined) b.publisher = 'Kota Ilmu'; });
     S.needPreset = !S.cfg.rules.presetV2; if (S.needPreset) applyPresetV2();
+    if (!S.cfg.rules.presetV3) { applyPresetV3(); S.needPreset = true; }
     S.teachers = c.teachers && c.teachers.v ? c.teachers.v : [];
     if (syncTeachers()) S.needTsync = true;
     S.prep = {}; Object.keys(c).forEach(k => { if (k.indexOf('prep-') === 0) S.prep[k.slice(5)] = c[k].v || []; });
@@ -1130,9 +1142,9 @@ body.sidecol aside{display:none}
     else if (!gsel && !S.f.agq) { }
     else if (!rows.length) h += '<p class="mut">Tiada buku yang ditanda <b>Sedia</b> untuk pilihan ini. Tanda Sedia di tab <a href="#" data-act="tab" data-v="sedia">Sedia buku</a> dahulu.</p>';
     else { const RN = new Proxy({ latihan: 'Latihan', tulis: 'Tulis', laporan: 'Laporan' }, { get: (o, k) => o[k] || 'Tambahan' }); const nst = rows.filter(r => pkeys(r).length).length;
-      h += `<p class="mut small" style="margin:0 0 8px">Semua pelajar yang ada buku <b>Sedia</b> sudah ditanda. <b>Buang tanda</b> pada pelajar yang <b>tidak datang</b>, kemudian tekan <b>Rekod agihan</b>. Tidak perlu tanda buku satu-satu.</p><div class="scroll"><table><tr><th style="width:36px"></th><th>Pelajar</th><th>Kelas</th><th>Buku yang diagih</th></tr>${shown.map(row => { const ks = pkeys(row); const all = ks.length && ks.every(k => S.sel.has(k));
+      h += `<p class="mut small" style="margin:0 0 8px">Hanya pelajar yang ada buku <b>Sedia</b> dipaparkan, dan buku yang diagih ialah buku yang ditanda Sedia sahaja. Semua sudah ditanda. <b>Buang tanda</b> pada pelajar yang <b>tidak datang</b>, kemudian tekan <b>Rekod agihan</b>. Tidak perlu tanda buku satu-satu.</p><div class="scroll"><table><tr><th style="width:36px"></th><th>Pelajar</th><th>Kelas</th></tr>${shown.map(row => { const ks = pkeys(row); const all = ks.length && ks.every(k => S.sel.has(k));
         const bl = ['latihan', 'tulis', 'laporan', ...Object.keys(row.items).filter(x => !['latihan', 'tulis', 'laporan'].includes(x))].map(role => { const r = row.items[role]; if (!r || r.bookId === 'none') return ''; const k = L.issueKey(row.s.key, r.classKey, r.role); const iss = D.issued.get(k); if (iss) return `<div class="done">✓ ${RN[role]} sudah diberi ${fmt(iss.date)}</div>`; if (!r.bookId) return `<div><span class="tag warn">${RN[role]}: belum ditetapkan</span></div>`; const st = D.stockMap.get(r.bookId); return `<div>${esc(bookName(D, r.bookId))} <span class="mut small">(baki ${st ? st.balance : 0})</span></div>`; }).join('');
-        return `<tr><td>${ks.length ? `<input type="checkbox" data-act="selrow" data-ks="${esc(ks.join('\n'))}" ${all ? 'checked' : ''}>` : ''}</td><td>${esc(row.s.name)}</td><td>${esc(shortCls(row.className))}</td><td class="small">${bl}</td></tr>`; }).join('')}</table></div>` +
+        return `<tr><td>${ks.length ? `<input type="checkbox" data-act="selrow" data-ks="${esc(ks.join('\n'))}" ${all ? 'checked' : ''}>` : ''}</td><td>${esc(row.s.name)}</td><td>${esc(shortCls(row.className))}</td></tr>`; }).join('')}</table></div>` +
       (rows.length > shown.length ? `<p class="mut small">Menunjukkan ${shown.length} daripada ${rows.length} baris. Tapis ikut kelas atau nama.</p>` : ''); }
     h += '</div>';
     h += `<div class="bar"><b>${S.sel.size}</b> buku akan direkod
@@ -1487,6 +1499,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
   }
 
   // ---------- Pelajar ----------
+  const isNewSt = st => !st.start && !st.startSet && st.active !== false ? 1 : 0;
   const isOld = st => (st.skip || []).includes('*');
   function vPelajar(D) {
     let h = `<div class="card"><h2>Import senarai pelajar</h2>
@@ -1497,18 +1510,28 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     h += '</div>';
     const q = L.norm(S.f.stq || ''); const cf = S.f.stc || '';
     const classes = [...D.idx.values()].sort((a, b) => a.name.localeCompare(b.name));
-    const list = S.students.filter(s => (S.f.stinact ? true : s.active !== false) && (!q || s.nameKey.includes(q)) && (!cf || (s.classes || []).some(c => L.canonClass(c).key === cf))).sort((a, b) => a.name.localeCompare(b.name));
+    const list = S.students.filter(s => (S.f.stinact ? true : s.active !== false) && (!q || s.nameKey.includes(q)) && (!cf || (s.classes || []).some(c => L.canonClass(c).key === cf))).sort((a, b) => (isNewSt(b) - isNewSt(a)) || a.name.localeCompare(b.name));
+    const nNew = S.students.filter(x => x.active !== false && isNewSt(x)).length;
+    const cnt = new Map(); S.students.filter(x => x.active !== false).forEach(x => { const ks = new Set(); (x.classes || []).forEach(c => ks.add(L.canonClass(c).key)); ks.forEach(k => cnt.set(k, (cnt.get(k) || 0) + 1)); });
+    const byCls = S.f.stsort === 'kelas';
     const prog = s => { let need = 0, got = 0; L.requirements(s, D.idx).forEach(r => { if (!r.bookId || r.bookId === 'none') return; need++; if (D.issued.has(L.issueKey(s.key, r.classKey, r.role))) got++; }); return [got, need]; };
     h += `<div class="card"><div class="row"><h2 style="margin:0" class="grow">Senarai pelajar (${S.students.filter(s => s.active !== false).length} aktif)</h2>
       <select id="stc"><option value="">Semua kelas</option>${classes.map(c => `<option value="${esc(c.key)}" ${cf === c.key ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-      <input id="stq" placeholder="Cari nama…" value="${esc(S.f.stq || '')}"><label class="chk"><input type="checkbox" id="stinact" ${S.f.stinact ? 'checked' : ''}> Termasuk tidak aktif</label></div>`;
+      <input id="stq" placeholder="Cari nama…" value="${esc(S.f.stq || '')}"><label class="chk"><input type="checkbox" id="stinact" ${S.f.stinact ? 'checked' : ''}> Termasuk tidak aktif</label>
+      <select id="stsort"><option value="">Susun ikut nama</option><option value="kelas" ${byCls ? 'selected' : ''}>Susun ikut kelas</option></select></div>`;
+    if (nNew) h += `<div class="banner" style="margin-top:8px"><b>${nNew} pelajar baru</b> belum ditetapkan tarikh mula. Mereka di bahagian paling atas senarai. Pilih tarikh mula, dan mereka akan duduk mengikut susunan biasa.</div>`;
+    { const cs = [...D.idx.values()].filter(c => cnt.get(c.key)).sort((a, b) => { const x = L.classGroup(a.name), y = L.classGroup(b.name); return x.order - y.order || x.sub - y.sub || a.name.localeCompare(b.name); });
+      h += `<details style="margin-top:8px"${S.f.stcnt ? ' open' : ''}><summary class="small"><b>Jumlah pelajar setiap kelas</b> (${cs.length} kelas, tekan untuk papar)</summary><div class="chips" style="margin-top:6px">${cs.map(c => `<button class="chip ${cf === c.key ? 'on' : ''}" data-act="stcf" data-v="${esc(c.key)}">${esc(c.name)} <span class="cnt">${cnt.get(c.key)}</span></button>`).join('')}</div></details>`; }
     S.stList = list.map(x => x.id);
+    let ents = list;
+    if (byCls) { ents = []; const cs = [...D.idx.values()].filter(c => (!cf || c.key === cf)).sort((a, b) => { const x = L.classGroup(a.name), y = L.classGroup(b.name); return x.order - y.order || x.sub - y.sub || a.name.localeCompare(b.name); });
+      cs.forEach(c => { const m = list.filter(x => (x.classes || []).some(k => L.canonClass(k).key === c.key)); if (m.length) { ents.push({ hdr: c.name, n: m.length }); m.forEach(x => ents.push(x)); } }); }
     const sel = S.stSel || (S.stSel = new Set());
     if (list.length) h += sel.size ? `<div class="banner" style="background:var(--pri2);color:var(--ink);margin-top:8px"><div class="row" style="margin:0"><b>${sel.size} pelajar dipilih</b><button class="sm" data-act="stselnone">Kosongkan</button></div>
       <div class="row" style="margin:8px 0 0"><label class="small">Mula belajar <select id="stmall" style="width:220px">${takOpts(S.f.stmall || '')}</select></label><button class="sm pri" data-act="stmall">Tetapkan</button></div>
       <div class="row" style="margin:8px 0 0"><button class="sm" data-act="oldall" data-v="1">Pelajar lama (tak perlu buku)</button><button class="sm" data-act="oldall" data-v="0">Perlu buku semula</button><button class="sm" data-act="hadall" data-v="1">Kelas sekarang sudah dapat buku</button><button class="sm" data-act="hadall" data-v="0">Batal</button><button class="sm" data-act="actall" data-v="0">Tak aktif</button><button class="sm" data-act="actall" data-v="1">Aktifkan</button></div></div>` : '<p class="mut small" style="margin:8px 0 0">Tanda kotak di sebelah nama pelajar (atau kotak di tajuk untuk pilih semua) untuk tetapkan mula belajar, pelajar lama atau tak aktif.</p>';
     if (!list.length) h += '<p class="mut">Tiada pelajar.</p>';
-    else h += `<div class="scroll"><table><tr><th style="width:32px"><input type="checkbox" data-act="stselall" ${list.length && list.every(x => sel.has(x.id)) ? 'checked' : ''} title="Pilih semua dalam senarai"></th><th>Nama</th><th>Kelas</th><th>Mula belajar</th><th class="n">Buku diterima</th><th></th></tr>${list.slice(0, 300).map(s => { const [g, n] = prog(s); return `<tr><td><input type="checkbox" data-act="stsel" data-id="${esc(s.id)}" ${sel.has(s.id) ? 'checked' : ''}></td><td>${esc(s.name)}${s.active === false ? ' <span class="tag bad">tidak aktif</span>' : ''}${isOld(s) ? ' <span class="tag">pelajar lama, tak perlu buku</span>' : ''}</td><td class="small">${esc((s.classes || []).join(', '))}</td><td><select class="stm" data-act="stmonth" data-id="${esc(s.id)}" style="width:230px">${takOpts((s.start || '').slice(0, 10))}</select><br><label class="small mut">Mula lewat? Tarikh tepat <input type="date" class="stm" data-act="stmonth" data-id="${esc(s.id)}" value="${esc((s.start || '').slice(0, 10))}" style="width:150px"></label>${s.start && s.start > today() ? ' <span class="tag">belum mula</span>' : ''}</td><td class="n">${g}/${n}</td><td><button class="sm" data-act="toggleold" data-id="${esc(s.id)}">${isOld(s) ? 'Perlu buku semula' : 'Pelajar lama'}</button> <button class="sm" data-act="toggleactive" data-id="${esc(s.id)}">${s.active === false ? 'Aktifkan' : 'Nyahaktif'}</button></td></tr>`; }).join('')}</table></div>` + (list.length > 300 ? '<p class="mut small">Menunjukkan 300 pertama. Guna carian.</p>' : '') + `<div class="row" style="margin-top:10px"><span class="grow"></span><button class="sm red" data-act="stdelall">Padam semua pelajar (${S.students.length})</button></div>`;
+    else h += `<div class="scroll"><table><tr><th style="width:32px"><input type="checkbox" data-act="stselall" ${list.length && list.every(x => sel.has(x.id)) ? 'checked' : ''} title="Pilih semua dalam senarai"></th><th>Nama</th><th>Kelas</th><th>Mula belajar</th><th class="n">Buku diterima</th><th></th></tr>${ents.slice(0, 600).map(s => { if (s.hdr) return `<tr class="gh"><td colspan="6"><b>${esc(s.hdr)}</b> <span class="mut small">${s.n} pelajar</span></td></tr>`; const [g, n] = prog(s); return `<tr><td><input type="checkbox" data-act="stsel" data-id="${esc(s.id)}" ${sel.has(s.id) ? 'checked' : ''}></td><td>${esc(s.name)}${isNewSt(s) ? ' <span class="tag warn">BARU: tetapkan mula</span>' : ''}${s.active === false ? ' <span class="tag bad">tidak aktif</span>' : ''}${isOld(s) ? ' <span class="tag">pelajar lama, tak perlu buku</span>' : ''}</td><td class="small">${esc((s.classes || []).join(', '))}</td><td><select class="stm" data-act="stmonth" data-id="${esc(s.id)}" style="width:230px">${isNewSt(s) ? '<option value="__" disabled selected hidden>Pilih tarikh mula…</option>' : ''}${takOpts((s.start || '').slice(0, 10))}</select><br><label class="small mut">Mula lewat? Tarikh tepat <input type="date" class="stm" data-act="stmonth" data-id="${esc(s.id)}" value="${esc((s.start || '').slice(0, 10))}" style="width:150px"></label>${s.start && s.start > today() ? ' <span class="tag">belum mula</span>' : ''}</td><td class="n">${g}/${n}</td><td><button class="sm" data-act="toggleold" data-id="${esc(s.id)}">${isOld(s) ? 'Perlu buku semula' : 'Pelajar lama'}</button> <button class="sm" data-act="toggleactive" data-id="${esc(s.id)}">${s.active === false ? 'Aktifkan' : 'Nyahaktif'}</button></td></tr>`; }).join('')}</table></div>` + (ents.length > 600 ? '<p class="mut small">Menunjukkan 600 baris pertama. Guna carian atau pilih kelas.</p>' : '') + `<div class="row" style="margin-top:10px"><span class="grow"></span><button class="sm red" data-act="stdelall">Padam semua pelajar (${S.students.length})</button></div>`;
     return h + '</div>';
   }
   function impCompute() {
@@ -1583,6 +1606,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     if (k === 'membaca') return { latihan: 'auto', tulis: 'none', tulisKecil: '', tulisForm: '', laporan: true };
     if (k === 'reading') return { latihan: 'auto', tulis: 'none', tulisKecil: '', tulisForm: '', laporan: false };
     if (k === 'menulis') return { latihan: 'auto', tulis: g3, tulisKecil: '', tulisForm: '', laporan: false };
+    if (JAWI_KEYS.indexOf(k) >= 0 && has('tulis-jawi')) return { latihan: 'auto', tulis: 'tulis-jawi', tulisKecil: '', tulisForm: '', laporan: false };
     return { latihan: 'auto', tulis: R.garis, tulisKecil: '', tulisForm: '', laporan: false };
   };
   const setSubjRule = (key, patch) => { const R = S.cfg.rules; R.subj = R.subj || {}; const g = L.STD_SUBJ.find(x => x[0] === key) ? { key } : { key }; R.subj[key] = Object.assign({}, subjRule(g), patch); };
@@ -1836,9 +1860,10 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     else if (a === 'ags') { S.f.ags = t.dataset.v; render(); }
     else if (a === 'selall') { const D = derive(); agRows(D).forEach(row => Object.values(row.items).forEach(r => { const k = L.issueKey(row.s.key, r.classKey, r.role); if (r.bookId && r.bookId !== 'none' && !D.issued.has(k)) S.sel.add(k); })); render(); }
     else if (a === 'selnone') { S.sel.clear(); render(); }
+    else if (a === 'stcf') { S.f.stc = S.f.stc === t.dataset.v ? '' : t.dataset.v; S.f.stcnt = true; render(); }
     else if (a === 'issue') doIssue();
     else if (a === 'toggleold') { const st = S.students.find(x => x.id === id); if (st) { st.skip = isOld(st) ? [] : ['*']; await putStudent(st); render(); } }
-    else if (a === 'stmall') { const v = ($('#stmall').value || '').trim(); S.f.stmall = v; const ids = (S.stSel && S.stSel.size) ? S.stSel : new Set(S.stList || []); const ch = S.students.filter(x => ids.has(x.id)); ch.forEach(x => { x.start = v || ''; }); render(); for (let i = 0; i < ch.length; i += 400) await putMany('students', ch.slice(i, i + 400)); toast(ch.length + ' pelajar dikemas kini.'); }
+    else if (a === 'stmall') { const v = ($('#stmall').value || '').trim(); S.f.stmall = v; const ids = (S.stSel && S.stSel.size) ? S.stSel : new Set(S.stList || []); const ch = S.students.filter(x => ids.has(x.id)); ch.forEach(x => { x.start = v || ''; x.startSet = true; }); render(); for (let i = 0; i < ch.length; i += 400) await putMany('students', ch.slice(i, i + 400)); toast(ch.length + ' pelajar dikemas kini.'); }
     else if (a === 'stdelall') { const n = S.students.length; if (!n) { toast('Tiada pelajar.'); return; } modal(`<h2>Padam semua ${n} pelajar?</h2><p>Semua pelajar dibuang dari sistem. <b>Tindakan ini tidak boleh dibatalkan.</b> Anda boleh import senarai pelajar baharu selepas ini.</p><p class="mut small">Rekod buku yang sudah diberi dan stok tidak dipadam. Jika pelajar yang sama diimport semula (nama sama), buku yang sudah diberi kekal tercatat.</p><div class="row"><button class="red" data-act="stdelallyes">Ya, padam semua</button><button data-act="close">Batal</button></div>`); }
     else if (a === 'stdelallyes') { closeModal(); const ids = S.students.map(s => s.id); S.students = []; S.stList = []; render(); toast('Memadam ' + ids.length + ' pelajar…'); S.pending++; let fail_ = 0; try { for (let i = 0; i < ids.length; i += 4) { await Promise.all(ids.slice(i, i + 4).map(id => Store.remove('students', id).catch(() => { fail_++; }))); } } finally { S.pending--; } if (fail_) { toast(fail_ + ' gagal dipadam. Cuba lagi.'); await refresh(true); } else toast('Semua pelajar dipadam.'); }
     else if (a === 'scls') { S.f.scls = t.dataset.v; render(); }
@@ -1952,7 +1977,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
   });
   document.addEventListener('change', async e => {
     const t = e.target; const a = t.dataset && t.dataset.act; const id = t.dataset && t.dataset.id;
-    if (a === 'stmonth') { const st = S.students.find(x => x.id === id); if (st) { st.start = t.value || ''; await putStudent(st); render(); toast(t.value ? 'Mula belajar ditetapkan.' : 'Mula serta-merta.'); } return; }
+    if (a === 'stmonth') { const st = S.students.find(x => x.id === id); if (st) { st.start = t.value || ''; st.startSet = true; await putStudent(st); render(); toast(t.value ? 'Mula belajar ditetapkan.' : 'Mula serta-merta.'); } return; }
     if (t.id === 'stmall') { S.f.stmall = t.value; return; }
     if (a === 'lsnadm') { S.lsn.admin[+t.dataset.i].include = t.checked; render(); return; }
     if (a === 'lsnadt') { S.lsn.admin[+t.dataset.i].teacher = t.value; return; }
@@ -1971,6 +1996,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     if (t.id === 'stneed') { S.f.stneed = t.checked; render(); return; }
     if (t.id === 'stl') { S.f.stl = t.value; render(); return; }
     if (t.id === 'stc') { S.f.stc = t.value; render(); return; }
+    if (t.id === 'stsort') { S.f.stsort = t.value; render(); return; }
     if (t.id === 'stinact') { S.f.stinact = t.checked; render(); return; }
     if (t.id === 'tconly') { S.f.tconly = t.checked; render(); return; }
     if (S.imp && /^imp/.test(t.id)) {
