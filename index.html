@@ -1502,7 +1502,13 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
   const isNewSt = st => !st.start && !st.startSet && st.active !== false ? 1 : 0;
   const isOld = st => (st.skip || []).includes('*');
   function vPelajar(D) {
-    let h = `<div class="card"><h2>Import senarai pelajar</h2>
+    let h = '';
+    { const nl = S.students.filter(isNewSt).sort((a, b) => a.name.localeCompare(b.name));
+      if (nl.length) h += `<div class="card" style="border:2px solid var(--pri)"><div class="row"><h2 style="margin:0" class="grow">Belum ada tarikh mula (${nl.length})</h2></div>
+        <p class="mut small" style="margin:4px 0 8px">Pelajar yang baru diimport. Pilih bila mereka mula. Selepas itu mereka pindah ke senarai pelajar di bawah.</p>
+        <div class="row" style="margin:0 0 8px"><select id="stnewall" style="width:240px"><option value="__" disabled selected hidden>Tetapkan semua kepada…</option>${takOpts('')}</select><button class="sm pri" data-act="stnewall">Tetapkan semua</button></div>
+        <div class="scroll"><table><tr><th>Nama</th><th>Kelas</th><th>Mula belajar</th></tr>${nl.map(x => `<tr><td>${esc(x.name)}</td><td class="small">${esc((x.classes || []).map(shortCls).join(', '))}</td><td><select class="stm" data-act="stmonth" data-id="${esc(x.id)}" style="width:230px"><option value="__" disabled selected hidden>Pilih tarikh mula…</option>${takOpts('')}</select><br><label class="small mut">Mula lewat? Tarikh tepat <input type="date" class="stm" data-act="stmonth" data-id="${esc(x.id)}" style="width:150px"></label></td></tr>`).join('')}</table></div></div>`; }
+    h += `<div class="card"><h2>Import senarai pelajar</h2>
       <p class="mut small" style="margin-top:0">Muat naik fail eksport (.xlsx / .csv) atau tampal data. Boleh diimport berkali-kali: pelajar yang sudah ada tidak akan diduplikasi, rekod agihan kekal, hanya pelajar baru dan kelas baru ditambah.</p>
       <div class="row"><input type="file" id="impfile" accept=".xlsx,.xls,.csv,.tsv,.txt"> <button data-act="pastebox">Tampal data</button></div>`;
     if (S.f.paste) h += `<textarea id="imptext" placeholder="Tampal jadual (termasuk baris tajuk) di sini"></textarea><div class="row"><button data-act="readpaste">Baca data</button></div>`;
@@ -1510,7 +1516,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     h += '</div>';
     const q = L.norm(S.f.stq || ''); const cf = S.f.stc || '';
     const classes = [...D.idx.values()].sort((a, b) => a.name.localeCompare(b.name));
-    const list = S.students.filter(s => (S.f.stinact ? true : s.active !== false) && (!q || s.nameKey.includes(q)) && (!cf || (s.classes || []).some(c => L.canonClass(c).key === cf))).sort((a, b) => (isNewSt(b) - isNewSt(a)) || a.name.localeCompare(b.name));
+    const list = S.students.filter(s => !isNewSt(s) && (S.f.stinact ? true : s.active !== false) && (!q || s.nameKey.includes(q)) && (!cf || (s.classes || []).some(c => L.canonClass(c).key === cf))).sort((a, b) => (isNewSt(b) - isNewSt(a)) || a.name.localeCompare(b.name));
     const nNew = S.students.filter(x => x.active !== false && isNewSt(x)).length;
     const cnt = new Map(); S.students.filter(x => x.active !== false).forEach(x => { const ks = new Set(); (x.classes || []).forEach(c => ks.add(L.canonClass(c).key)); ks.forEach(k => cnt.set(k, (cnt.get(k) || 0) + 1)); });
     const byCls = S.f.stsort === 'kelas';
@@ -1519,7 +1525,6 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
       <select id="stc"><option value="">Semua kelas</option>${classes.map(c => `<option value="${esc(c.key)}" ${cf === c.key ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
       <input id="stq" placeholder="Cari nama…" value="${esc(S.f.stq || '')}"><label class="chk"><input type="checkbox" id="stinact" ${S.f.stinact ? 'checked' : ''}> Termasuk tidak aktif</label>
       <select id="stsort"><option value="">Susun ikut nama</option><option value="kelas" ${byCls ? 'selected' : ''}>Susun ikut kelas</option></select></div>`;
-    if (nNew) h += `<div class="banner" style="margin-top:8px"><b>${nNew} pelajar baru</b> belum ditetapkan tarikh mula. Mereka di bahagian paling atas senarai. Pilih tarikh mula, dan mereka akan duduk mengikut susunan biasa.</div>`;
     { const cs = [...D.idx.values()].filter(c => cnt.get(c.key)).sort((a, b) => { const x = L.classGroup(a.name), y = L.classGroup(b.name); return x.order - y.order || x.sub - y.sub || a.name.localeCompare(b.name); });
       h += `<details style="margin-top:8px"${S.f.stcnt ? ' open' : ''}><summary class="small"><b>Jumlah pelajar setiap kelas</b> (${cs.length} kelas, tekan untuk papar)</summary><div class="chips" style="margin-top:6px">${cs.map(c => `<button class="chip ${cf === c.key ? 'on' : ''}" data-act="stcf" data-v="${esc(c.key)}">${esc(c.name)} <span class="cnt">${cnt.get(c.key)}</span></button>`).join('')}</div></details>`; }
     S.stList = list.map(x => x.id);
@@ -1863,6 +1868,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     else if (a === 'stcf') { S.f.stc = S.f.stc === t.dataset.v ? '' : t.dataset.v; S.f.stcnt = true; render(); }
     else if (a === 'issue') doIssue();
     else if (a === 'toggleold') { const st = S.students.find(x => x.id === id); if (st) { st.skip = isOld(st) ? [] : ['*']; await putStudent(st); render(); } }
+    else if (a === 'stnewall') { const v = $('#stnewall').value; if (v === '__' || v == null) { toast('Pilih tarikh mula dahulu.'); return; } const ch = S.students.filter(isNewSt); ch.forEach(x => { x.start = v || ''; x.startSet = true; }); render(); for (let i = 0; i < ch.length; i += 400) await putMany('students', ch.slice(i, i + 400)); toast(ch.length + ' pelajar dikemas kini.'); }
     else if (a === 'stmall') { const v = ($('#stmall').value || '').trim(); S.f.stmall = v; const ids = (S.stSel && S.stSel.size) ? S.stSel : new Set(S.stList || []); const ch = S.students.filter(x => ids.has(x.id)); ch.forEach(x => { x.start = v || ''; x.startSet = true; }); render(); for (let i = 0; i < ch.length; i += 400) await putMany('students', ch.slice(i, i + 400)); toast(ch.length + ' pelajar dikemas kini.'); }
     else if (a === 'stdelall') { const n = S.students.length; if (!n) { toast('Tiada pelajar.'); return; } modal(`<h2>Padam semua ${n} pelajar?</h2><p>Semua pelajar dibuang dari sistem. <b>Tindakan ini tidak boleh dibatalkan.</b> Anda boleh import senarai pelajar baharu selepas ini.</p><p class="mut small">Rekod buku yang sudah diberi dan stok tidak dipadam. Jika pelajar yang sama diimport semula (nama sama), buku yang sudah diberi kekal tercatat.</p><div class="row"><button class="red" data-act="stdelallyes">Ya, padam semua</button><button data-act="close">Batal</button></div>`); }
     else if (a === 'stdelallyes') { closeModal(); const ids = S.students.map(s => s.id); S.students = []; S.stList = []; render(); toast('Memadam ' + ids.length + ' pelajar…'); S.pending++; let fail_ = 0; try { for (let i = 0; i < ids.length; i += 4) { await Promise.all(ids.slice(i, i + 4).map(id => Store.remove('students', id).catch(() => { fail_++; }))); } } finally { S.pending--; } if (fail_) { toast(fail_ + ' gagal dipadam. Cuba lagi.'); await refresh(true); } else toast('Semua pelajar dipadam.'); }
