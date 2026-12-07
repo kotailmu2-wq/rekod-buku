@@ -469,7 +469,7 @@ body.sidecol aside{display:none}
   }
 
   // existing: [{key,name,ic,nameKey,classes:[names]}]
-  function planImport(incoming, existing, classes, replace, inactiveSet) {
+  function planImport(incoming, existing, classes, replace, inactiveSet, skipNoClass) {
     const byIc = new Map(), byName = new Map();
     existing.forEach(e => {
       if (e.ic) byIc.set(e.ic, e);
@@ -477,14 +477,14 @@ body.sidecol aside{display:none}
     });
     const known = new Set(classes.map(c => c.key));
     const newClassNames = new Map();
-    const add = [], update = [], same = [];
+    const add = [], update = [], same = [], noClass = [];
     for (const s of incoming) {
       s.classes.forEach(c => { const cc = canonClass(c); if (!known.has(cc.key) && !newClassNames.has(cc.key)) newClassNames.set(cc.key, cc.name); });
       let m = null;
       if (s.ic) m = byIc.get(s.ic) || (byName.get(s.nameKey) || []).find(e => !e.ic) || null;
       else m = (byName.get(s.nameKey) || [])[0] || null;
       const wantActive = inactiveSet ? !inactiveSet.has(s.nameKey) : null;
-      if (!m) { if (wantActive === false) s.inactive = true; add.push(s); continue; }
+      if (!m) { if (skipNoClass && !s.classes.length) { noClass.push(s); continue; } if (wantActive === false) s.inactive = true; add.push(s); continue; }
       const oldSet = new Map((m.classes || []).map(c => { const cc = canonClass(c); return [cc.key, cc.name]; }));
       const inSet = new Map(s.classes.map(c => { const cc = canonClass(c); return [cc.key, cc.name]; }));
       let merged;
@@ -496,7 +496,7 @@ body.sidecol aside{display:none}
       if (changedClasses || adoptIc || statusChange) update.push({ existing: m, classes: [...merged.values()], ic: s.ic || m.ic || '', active: wantActive === null ? m.active !== false : wantActive, statusChange });
       else same.push(m);
     }
-    return { add, update, same, newClasses: [...newClassNames].map(([key, name]) => ({ key, name })) };
+    return { add, update, same, noClass, newClasses: [...newClassNames].map(([key, name]) => ({ key, name })) };
   }
 
   let EXTRAS = [];
@@ -1627,7 +1627,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
         if (ni >= 0 && si >= 0 && sn !== I.sheet) I.sheets[sn].slice(1).forEach(r => { if (/inactive|tidak aktif/.test(L.norm(r[si]))) inactive.add(L.norm(r[ni])); });
       }
     }
-    const plan = L.planImport(g.students, S.students, S.cfg.classes, I.replace, inactive && inactive.size ? inactive : null);
+    const plan = L.planImport(g.students, S.students, S.cfg.classes, I.replace, inactive && inactive.size ? inactive : null, I.map.cls >= 0);
     return { g, plan, hasStatusSheet: I.sync && inactive != null };
   }
   function impPanel(D) {
@@ -1642,7 +1642,7 @@ const prepSet = () => { const s = new Set(); Object.keys(S.prep).forEach(d => (S
     if (!c.g) return h + '<p class="mut">Pilih lajur Nama pelajar.</p></div>';
     const p = c.plan; const stChg = p.update.filter(u => u.statusChange).length;
     h += `<div class="banner" style="background:var(--pri2);color:var(--ink)"><b>${c.g.students.length}</b> pelajar unik dalam fail (${c.g.rowsRead} baris${c.g.dupRows ? `, ${c.g.dupRows} baris pendua digabung` : ''}${c.g.skipped ? `, ${c.g.skipped} baris tanpa nama diabaikan` : ''}).<br>
-      Akan ditambah (nama belum ada): <b>${p.add.length}</b> · Sudah ada, dilangkau: <b>${p.same.length + p.update.length}</b><br>
+      Akan ditambah (nama belum ada): <b>${p.add.length}</b> · Sudah ada, dilangkau: <b>${p.same.length + p.update.length}</b>${p.noClass.length ? ` · Tiada kelas, tidak dimasukkan: <b>${p.noClass.length}</b>` : ''}<br>
       Kelas baru akan dibina: <b>${p.newClasses.length}</b></div>`;
     h += `<div class="row"><button class="pri" data-act="doimport" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Mengimport…' : 'Import sekarang'}</button><button data-act="cancelimp">Batal</button></div></div>`;
     return h;
