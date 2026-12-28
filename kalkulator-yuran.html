@@ -95,7 +95,7 @@ body[data-mode=reg] .chg,body[data-mode=chg] .reg,[hidden]{display:none!importan
 <h3><label for="daftar">Cara daftar</label></h3><textarea id="daftar" rows="4"></textarea>
 <h3><label for="bayar">Cara bayar</label></h3><textarea id="bayar" rows="5"></textarea>
 <h3><label for="setuju">Langkah seterusnya (ada bayaran)</label></h3><textarea id="setuju" rows="6"></textarea>
-<h3><label for="pulang">Langkah seterusnya (ada lebihan)</label></h3><textarea id="pulang" rows="4"></textarea>
+<h3><label for="kredit">Langkah seterusnya (tiada bayaran)</label></h3><textarea id="kredit" rows="4"></textarea>
 <p class="hint">Disimpan dalam peranti ini sahaja. <button type="button" id="asal">Kembali ke tetapan asal</button></p></details></section>
 </div>
 <div class="out">
@@ -136,7 +136,7 @@ const DEF={sr:[69,129,179,229,269,309,339,369,389],sm:[79,149,209,259,299],mix:{
 daftar:'Daftar di: https://kotailmu.pages.dev/register\n(tekan "Daftar pelajar baharu", kemudian "Daftar terus")',
 bayar:'1. Dalam talian (FPX / DuitNow QR) melalui app Kota Ilmu di pautan di atas, atau\n2. Tunai di kaunter Pusat Tuisyen Kota Ilmu.',
 setuju:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan invois akan dikeluarkan.\nInvois boleh dilihat dan dibayar dalam app, di bahagian Invois:\nhttps://kotailmu.pages.dev',
-pulang:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan uruskan lebihan, jika ada.'};
+kredit:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan kredit, jika ada, akan ditolak dalam invois bulan depan.'};
 
 // ===== Kiraan (semua wang dalam sen) =====
 const utc=s=>new Date(s+'T00:00:00Z');
@@ -217,10 +217,11 @@ function computeChg(){
   const ses=st.mula?sessionFor(st.mula):null,changed=!!(adds.length||drops.length);
   const sum=l=>l.length?fullShares(l).reduce((s,x)=>s+x,0):0,oldM=sum(before),newM=sum(after);
   const c=before.length&&ses&&changed?classChange(kept,drops,adds,st.mula,ses):{rows:[],sum:oldM,pack:''};
-  const delta=c.sum-oldM,empty=c.rows.filter(x=>x.add&&!x.left);
-  const bookN=st.bookN??adds.length,books=st.bookOn?Math.round(bookN*cfg.book*100):0;
   const due=st.paid?0:Math.round((st.due??oldM/100)*100);
-  return{before,adds,drops,after,ses,changed,oldM,newM,delta,empty,rows:c.rows,sum:c.sum,monthPack:c.pack,bookN,books,due,oldPack:packName(before),pack:packName(after),total:due+delta+books,ok:!!(before.length&&ses&&changed&&!empty.length)};
+  // Seperti app: lebihan tolak baki belum bayar dahulu; selebihnya kredit invois berikutnya. Buku dicaj berasingan.
+  const delta=c.sum-oldM,credit=Math.max(0,-(due+delta)),cut=delta+credit,empty=c.rows.filter(x=>x.add&&!x.left);
+  const bookN=st.bookN??adds.length,books=st.bookOn?Math.round(bookN*cfg.book*100):0;
+  return{before,adds,drops,after,ses,changed,oldM,newM,delta,empty,rows:c.rows,sum:c.sum,monthPack:c.pack,bookN,books,due,oldPack:packName(before),pack:packName(after),credit,cut,total:due+cut+books,ok:!!(before.length&&ses&&changed&&!empty.length)};
 }
 const line=x=>'- '+label(x)+(x.group?' '+x.group:'')+' ('+DAYS[x.day]+')';
 function messageChg(r){
@@ -238,12 +239,17 @@ function messageChg(r){
   L.push('','*Kiraan '+r.ses[0]+'*');
   if(!st.paid)L.push('Yuran belum dibayar: '+rm(r.due));
   if(r.delta>0)L.push('Tambahan yuran (ikut baki kelas): '+rm(r.delta));
-  if(r.delta<0)L.push('Lebihan yuran (ikut baki kelas): '+rm(r.delta));
+  if(r.cut<0)L.push('Tolak lebihan yuran (ikut baki kelas): '+rm(r.cut));
   if(!r.delta)L.push('Tiada perubahan yuran bulan ini');
   if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
-  L.push(r.total>0?'*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*':r.total<0?'*JUMLAH DIPULANGKAN: '+rm(-r.total)+'*':'*TIADA BAYARAN TAMBAHAN*');
-  if(r.after.length)L.push('','Yuran bulan seterusnya: '+rm(r.newM)+' sebulan');
-  const step=(r.total>0?cfg.setuju:cfg.pulang).trim();
+  if(r.total>0)L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*');
+  if(r.credit)L.push('*KREDIT BULAN DEPAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas, ditolak daripada invois bulan depan)');
+  if(!r.total&&!r.credit)L.push('*TIADA BAYARAN TAMBAHAN*');
+  if(r.after.length){
+    L.push('','Yuran bulan seterusnya: '+rm(r.newM)+' sebulan');
+    if(r.credit)L.push('Bulan depan selepas tolak kredit: '+rm(Math.max(0,r.newM-r.credit)));
+  }
+  const step=(r.total>0?cfg.setuju:cfg.kredit).trim();
   if(step)L.push('','*Langkah seterusnya*',step);
   L.push('','Terima kasih.');
   return L.join('\n');
@@ -317,13 +323,14 @@ function updateChg(){
   for(const b of document.querySelectorAll('[data-paid]'))b.setAttribute('aria-pressed',(b.dataset.paid==='1')===st.paid);
   $('owe').hidden=st.paid;if(document.activeElement!==$('due'))$('due').value=((st.due??r.oldM/100)).toFixed(2);
   finish(r,messageChg(r),r.before.length?(!r.after.length?'Tiada subjek':r.pack===r.oldPack?r.pack:r.oldPack+' ke '+r.pack):'Belum pilih subjek',r.after.length?rm(r.newM)+' sebulan':'',
-    (st.paid?'':ln('Yuran belum dibayar',r.due))+ln(r.delta<0?'Lebihan yuran bulan ini':'Tambahan yuran bulan ini',r.delta)+(st.bookOn&&r.bookN?ln(`Yuran buku (${r.bookN})`,r.books):''),
-    r.total<0?'Jumlah dipulangkan':'Jumlah perlu dibayar',Math.abs(r.total));
+    (st.paid?'':ln('Yuran belum dibayar',r.due))+(r.cut||!r.credit?ln(r.cut<0?'Tolak lebihan yuran bulan ini':'Tambahan yuran bulan ini',r.cut):'')+(st.bookOn&&r.bookN?ln(`Yuran buku (${r.bookN})`,r.books):'')+(r.credit&&r.total?ln('Kredit bulan depan',r.credit):''),
+    r.credit&&!r.total?'Kredit bulan depan':'Jumlah perlu dibayar',r.total||r.credit);
+  if(r.ok&&r.credit&&!r.total)setText('total2','Kredit '+rm(r.credit));
 }
 const link=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)};
 function fill(){
   $('nama').value=st.nama;$('level').value=st.level;$('mula').value=st.mula;$('regOn').checked=st.regOn;$('bookOn').checked=st.bookOn;
-  for(const k of ['reg','promo','book','daftar','bayar','setuju','pulang'])$(k).value=cfg[k];
+  for(const k of ['reg','promo','book','daftar','bayar','setuju','kredit'])$(k).value=cfg[k];
   const c=mode==='chg';document.body.dataset.mode=mode;
   for(const b of document.querySelectorAll('[data-mode]'))if(b!==document.body)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   setText('hSub',c?'Subjek sekarang':'Subjek');setText('hDate',c?'Tarikh':'Tarikh mula');setText('lDate','Kelas pertama pelajar');
@@ -348,7 +355,7 @@ document.addEventListener('input',e=>{
   else if(i==='bookN')st.bookN=t.value===''?null:Math.floor(num(t.value));
   else if(i==='reg'||i==='book'){cfg[i]=num(t.value);save()}
   else if(i==='promo'){cfg.promo=Math.min(100,num(t.value));save()}
-  else if(i==='daftar'||i==='bayar'||i==='setuju'||i==='pulang'){cfg[i]=t.value;save()}
+  else if(i==='daftar'||i==='bayar'||i==='setuju'||i==='kredit'){cfg[i]=t.value;save()}
   else if(t.dataset.p){const [g,k]=t.dataset.p.split('-');cfg[g][k]=num(t.value);save()}
   else if(t.dataset.c)st[t.dataset.set][t.dataset.c]=+t.value;
   else return;
