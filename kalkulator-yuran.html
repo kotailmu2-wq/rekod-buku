@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator yuran Kota Ilmu</title>
+<meta name="claude:search" content="Kalkulator yuran tuisyen untuk admin. Pilih tahun, subjek dan tarikh mula; pakej, yuran prorata, yuran pendaftaran, diskaun promo dan yuran buku dikira sendiri. Mesej siap untuk disalin dan dihantar kepada ibu bapa. Rupa merah dan emas.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171314);--soft:light-dark(#f7f2f0,#231d1e);--ink:light-dark(#241a1b,#f4eeee);--mut:light-dark(#6a5c5d,#b9abac);--line:light-dark(#e2d8d6,#403637);--red:light-dark(#b5121b,#ff8d92);--fill:#b5121b;--gold:#f5b700;--pick:light-dark(#fdeced,#451e21);--warn:light-dark(#fff3cd,#3d3012)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+.tot strong{margin-left:auto}#ses{margin-bottom:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--fill);color:#fff;border-bottom:5px solid var(--gold);padding:18px max(5vw,16px)}
+header>div,main{max-width:1180px;margin:auto}
+header>div{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:0;font-weight:800}
+header button{background:none;color:#fff;border-color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:36px;padding:26px max(5vw,16px) 90px;align-items:start}
+@media(min-width:1310px){main{padding-inline:0}}
+h2{font-size:18px;margin:0 0 10px;font-weight:700}
+section{margin-bottom:28px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:9px 12px;min-height:44px}
+input,select,textarea{width:100%}
+button{cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--red)}
+details h3{font-size:15px;margin:12px 0 6px}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.warn{background:var(--warn);border-radius:9px;padding:10px 12px;margin:10px 0 0;font-size:15px}
+.warn button{margin-top:8px;display:block}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line)}
+.sub b{font-weight:600}.sub>span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub small{color:var(--mut);font-size:14px;grid-column:1/-1}
+.sub select{grid-column:1/-1}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;cursor:pointer}
+.tick input{width:22px;height:22px;min-height:0;accent-color:var(--fill);flex:none}
+.out{position:sticky;top:16px}
+.sum{background:var(--soft);border-radius:14px;padding:18px;margin-bottom:22px}
+.pk{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
+.pk b{font-size:20px;color:var(--red)}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.ln span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;border-top:3px solid var(--gold);margin-top:4px;padding-top:12px;font-weight:700}
+.tot strong{font-size:34px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#msg{min-height:380px;font-size:15px;line-height:1.5;resize:vertical}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.go{background:var(--fill);border-color:var(--fill);color:#fff;flex:1 1 160px}
+.wa{flex:1 1 160px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;min-height:44px;font-weight:600;color:inherit;text-decoration:none}
+nav{display:flex;gap:4px;max-width:1180px;margin:auto;padding:0 max(5vw,16px);border-bottom:1px solid var(--line)}
+@media(min-width:1310px){nav{padding-inline:0}}
+nav button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;padding:14px 12px;color:var(--mut)}
+nav button[aria-pressed=true]{color:var(--red);border-color:var(--fill)}
+body[data-mode=reg] .chg,body[data-mode=chg] .reg,[hidden]{display:none!important}
+.chips button.off{text-decoration:line-through}
+.calc{font-size:15px;margin:16px 0 6px}
+.sub .tag{color:var(--red);font-weight:600}
+.bar{display:none}
+.price{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.price label{font-size:14px;font-weight:400}
+@media(max-width:860px){h1{font-size:21px}header button{padding-inline:10px;font-size:15px}main{grid-template-columns:minmax(0,1fr);gap:6px}.out{position:static}
+.bar{display:flex;position:fixed;inset:auto 0 0;background:var(--bg);border-top:3px solid var(--gold);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:center;gap:12px;z-index:5}
+.bar strong{font-size:22px;font-variant-numeric:tabular-nums}.bar .go{flex:0 0 auto}}
+</style></head><body>
+<header><div><h1>Kalkulator yuran</h1><button id="reset" type="button">Kosongkan</button></div></header>
+<nav aria-label="Jenis kiraan"><button type="button" data-mode="reg">Pendaftaran baharu</button><button type="button" data-mode="chg">Tambah / drop subjek</button></nav>
+<main>
+<div>
+<section><h2>Pelajar</h2><div class="two">
+<div><label for="nama">Nama pelajar (pilihan)</label><input id="nama" autocomplete="off"></div>
+<div><label for="level">Tahun pada 2027</label><select id="level"></select></div></div></section>
+<section><h2 id="hSub">Subjek</h2><div class="chips" id="main"></div>
+<details id="more"><summary>Jawi, UPKK dan 3M</summary><div id="extra"></div></details><div id="curCls" class="chg"></div></section>
+<section class="chg"><h2>Tambah subjek</h2><div class="chips" id="adds"></div><details id="more2"><summary>Jawi, UPKK dan 3M</summary><div id="adds2"></div></details>
+<h2 style="margin-top:20px">Drop subjek</h2><div class="chips" id="drops"></div></section>
+<section><h2 id="hDate">Tarikh mula</h2><div class="two"><div><label for="mula" id="lDate">Kelas pertama pelajar</label><input id="mula" type="date" min="2026-12-02" max="2027-11-28"></div></div>
+<p class="hint" id="ses"></p><div id="warn"></div><div id="subs"></div></section>
+<section class="chg"><h2>Yuran bulan ini</h2><div class="chips" role="group" aria-label="Status yuran bulan ini"><button type="button" data-paid="1">Sudah bayar</button><button type="button" data-paid="0">Belum bayar</button></div>
+<div id="owe" style="margin-top:12px"><label for="due">Jumlah belum dibayar (RM)</label><input id="due" type="number" min="0" step="0.01" inputmode="decimal"><p class="hint">Diisi dengan yuran pakej sekarang. Tukar jika invois dalam app berbeza, atau ada tunggakan bulan lain.</p></div></section>
+<section class="reg"><h2>Pendaftaran</h2><label class="tick"><input type="checkbox" id="regOn" checked>Kenakan yuran pendaftaran</label>
+<div class="two"><div><label for="reg">Yuran pendaftaran (RM)</label><input id="reg" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div><label for="promo">Promo bulan ini (%)</label><input id="promo" type="number" min="0" max="100" step="1" inputmode="decimal"></div></div>
+<p class="hint">Diskaun ditolak daripada yuran pendaftaran sahaja. Nilai ini kekal untuk pelajar seterusnya sehingga anda ubah.</p></section>
+<section><h2>Buku</h2><label class="tick"><input type="checkbox" id="bookOn" checked>Kenakan yuran buku</label>
+<div class="two"><div><label for="bookN">Bilangan buku</label><input id="bookN" type="number" min="0" step="1" inputmode="numeric"></div>
+<div><label for="book">Harga sebuah (RM)</label><input id="book" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+<p class="hint" id="bookHint"></p></section>
+<section><details id="set"><summary>Tetapan harga dan mesej</summary>
+<h3>Sekolah rendah, Jawi dan UPKK (RM sebulan, ikut bilangan subjek)</h3><div class="price" id="pSR"></div>
+<h3>Sekolah menengah dan 3M</h3><div class="price" id="pSM"></div>
+<h3>Campuran rendah + 3M</h3><div class="price" id="pMX"></div>
+<h3><label for="daftar">Cara daftar</label></h3><textarea id="daftar" rows="4"></textarea>
+<h3><label for="bayar">Cara bayar</label></h3><textarea id="bayar" rows="5"></textarea>
+<h3><label for="setuju">Langkah seterusnya (ada bayaran)</label></h3><textarea id="setuju" rows="6"></textarea>
+<h3><label for="kredit">Langkah seterusnya (tiada bayaran)</label></h3><textarea id="kredit" rows="4"></textarea>
+<h3><label for="henti">Langkah seterusnya (berhenti semua subjek)</label></h3><textarea id="henti" rows="4"></textarea>
+<p class="hint">Disimpan dalam peranti ini sahaja. <button type="button" id="asal">Kembali ke tetapan asal</button></p></details></section>
+</div>
+<div class="out">
+<div class="sum"><div class="pk"><b id="pk"></b><span id="pkp"></span></div><div id="lines"></div><div class="tot"><span id="lTot">Jumlah perlu dibayar</span><strong id="total"></strong></div></div>
+<label for="msg">Mesej untuk ibu bapa</label><textarea id="msg"></textarea>
+<p class="hint">Boleh disunting sebelum disalin. Mesej ditulis semula apabila butiran di atas berubah.</p>
+<div class="act"><button class="go" id="copy" type="button">Salin mesej</button><a class="wa" id="wa" target="_blank" rel="noopener">Buka WhatsApp</a></div>
+</div></main>
+<div class="bar"><strong id="total2"></strong><button class="go" id="copy2" type="button">Salin mesej</button></div>
+<script>
+{
+// ===== Data sistem Kota Ilmu (disemak 28 Dis 2026). Kemas kini di sini jika takwim atau kelas berubah. =====
+// Sesi yuran: [bulan, mula, akhir]
+const SESSIONS=[['Disember 2026','2026-12-02','2026-12-29'],['Januari 2027','2026-12-30','2027-01-26'],['Februari 2027','2027-01-27','2027-02-23'],['Mac 2027','2027-02-24','2027-03-31'],['April 2027','2027-04-01','2027-04-28'],['Mei 2027','2027-04-29','2027-06-02'],['Jun 2027','2027-06-03','2027-06-30'],['Julai 2027','2027-07-01','2027-07-28'],['Ogos 2027','2027-08-01','2027-08-28'],['September 2027','2027-09-01','2027-09-28'],['Oktober 2027','2027-09-29','2027-10-26'],['November 2027','2027-11-01','2027-11-28']];
+// Hari tutup: [dari, hingga]
+const CLOSED=[['2026-12-01','2026-12-01'],['2027-03-07','2027-03-14'],['2027-05-15','2027-05-21'],['2027-07-29','2027-07-31'],['2027-08-29','2027-08-31'],['2027-10-27','2027-10-30'],['2027-11-29','2027-11-30']];
+const DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const BM='Bahasa Melayu',BI='Bahasa Inggeris',MT='Matematik',SC='Sains',SJ='Sejarah';
+// Kelas: subjek -> [[kumpulan, hari 0-6], ...]. type menentukan jadual harga.
+const LEVELS={
+'Prasekolah / 3M':{type:'sm',sub:{'Membaca':[['Group 1',1],['Group 2',3],['Group 3',6],['Group 4',6],['Group 5',6],['Group 6',5]],'Menulis':[['',6]],'Mengira':[['Group 1',1],['Group 2',6]],'Reading':[['Group 1',4],['Group 2',6]]}},
+'Tahun 1':{type:'sr',sub:{[BM]:[['',6]],[BI]:[['',3]],[MT]:[['',3]],[SC]:[['',6]]}},
+'Tahun 2':{type:'sr',sub:{[BM]:[['',6]],[BI]:[['',3]],[MT]:[['',3]],[SC]:[['',6]]}},
+'Tahun 3':{type:'sr',sub:{[BM]:[['',1]],[BI]:[['',2]],[MT]:[['Group 1',2],['Group 2',2]],[SC]:[['',1]]}},
+'Tahun 4':{type:'sr',sub:{[BM]:[['Group 1',1],['Group 2',4]],[BI]:[['Group 1',2],['Group 2',2]],[MT]:[['Group 1',2],['Group 2',2]],[SC]:[['Group 1',1],['Group 2',4]]}},
+'Tahun 5':{type:'sr',sub:{[BM]:[['',3]],[BI]:[['',4]],[MT]:[['',4]],[SC]:[['',3]]}},
+'Tahun 6':{type:'sr',sub:{[BM]:[['Group 1',3],['Group 2',5]],[BI]:[['',4]],[MT]:[['',4]],[SC]:[['Group 1',3],['Group 2',5]]}},
+'Tingkatan 1':{type:'sm',sub:{[BM]:[['',6]],[BI]:[['',5]],[MT]:[['',5]],[SC]:[['',6]],[SJ]:[['',6]]}},
+'Tingkatan 2':{type:'sm',sub:{[BM]:[['',1]],[BI]:[['',5]],[MT]:[['',5]],[SC]:[['',1]],[SJ]:[['',3]]}},
+'Tingkatan 3':{type:'sm',sub:{[BM]:[['',1]],[BI]:[['',3]],[MT]:[['',3]],[SC]:[['',1]],[SJ]:[['',4]]}},
+'Tingkatan 4':{type:'sm',sub:{[BM]:[['',4]],[BI]:[['',2]],[MT]:[['',2]],[SC]:[['',4]],[SJ]:[['',5]]}},
+'Tingkatan 5':{type:'sm',sub:{[BM]:[['',4]],[BI]:[['Group 1',2],['Group 2',1]],[MT]:[['Group 1',2],['Group 2',1]],[SC]:[['',4]],[SJ]:[['',5]]}},
+'Jawi':{type:'sr',sub:{'Jawi':[['Level 1',5],['Level 2',5]]}},
+'UPKK':{type:'sr',sub:{'Akidah':[['',6]],'Bahasa Arab':[['',6]],'Ibadah':[['',6]],'Sirah':[['',6]]}}};
+const EXTRA=['Jawi','UPKK','Prasekolah / 3M'];
+const NAMES={sr:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE','ELITE PLUS','PREMIUM','PREMIUM PLUS','PLATINUM'],sm:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE']};
+const DEF={sr:[69,129,179,229,269,309,339,369,389],sm:[79,149,209,259,299],mix:{'1+1':148,'1+2':218,'2+1':208,'3+1':288},reg:60,promo:10,book:15,
+daftar:'Daftar di: https://kotailmu.pages.dev/register\n(tekan "Daftar pelajar baharu", kemudian "Daftar terus")',
+bayar:'1. Dalam talian (FPX / DuitNow QR) melalui app Kota Ilmu di pautan di atas, atau\n2. Tunai di kaunter Pusat Tuisyen Kota Ilmu.',
+setuju:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan invois akan dikeluarkan.\nInvois boleh dilihat dan dibayar dalam app, di bahagian Invois:\nhttps://kotailmu.pages.dev',
+kredit:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan kredit, jika ada, akan ditolak dalam invois bulan depan.',
+henti:'Ini kiraan sahaja. Jika tuan/puan setuju untuk berhenti semua subjek, sila balas SETUJU.\nSelepas itu kami kemas kini app Kota Ilmu dan uruskan pemulangan lebihan yuran, jika ada.'};
+
+// ===== Kiraan (semua wang dalam sen) =====
+const utc=s=>new Date(s+'T00:00:00Z');
+const next=s=>{const d=utc(s);d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
+const closed=d=>CLOSED.some(([a,b])=>d>=a&&d<=b);
+const sessionFor=d=>closed(d)?null:SESSIONS.find(s=>d>=s[1]&&d<=s[2])||null;
+const nextSession=d=>SESSIONS.find(s=>s[1]>d);
+function classDates(day,from,to){const r=[];for(let d=from;d<=to;d=next(d))if(utc(d).getUTCDay()===day&&!closed(d))r.push(d);return r}
+// Ke bawah ke 0/25/50/75 sen
+const roundFee=c=>Math.floor(Math.round(c*100)/2500)*25;
+function prorate(cents,day,start,ses){
+  const all=classDates(day,ses[1],ses[2]),left=all.filter(d=>d>=start);
+  const full=start<=ses[1]||!all.length;
+  return{total:all.length,left:full?all.length:left.length,first:left[0],fee:full?cents:roundFee(cents*left.length/all.length)};
+}
+const shareOut=(total,n)=>{const b=Math.floor(total/n),x=total-b*n;return Array.from({length:n},(_,i)=>b+(i<x?1:0))};
+const single=x=>Math.round(cfg[x.type][0]*100);
+// Jumlah pakej sebulan; pakej campuran juga dibahagi sama rata kepada SEMUA subjek. null = tiada pakej
+function packTotal0(items){
+  const sr=items.filter(i=>i.type==='sr').length,sm=items.length-sr,mix=cfg.mix[sr+'+'+sm];
+  if(mix!=null)return Math.round(mix*100);
+  const a=sr?cfg.sr[sr-1]:0,b=sm?cfg.sm[sm-1]:0;
+  return a==null||b==null?null:Math.round((a+b)*100);
+}
+const packTotal=items=>packTotal0(items)??items.reduce((s,x)=>s+single(x),0);
+const fullShares=items=>packTotal0(items)==null?items.map(single):shareOut(packTotal0(items),items.length);
+
+// TAMBAH / DROP. before, after: senarai subjek; pulang beza (sen) bulan ini, + tambah / - lebihan
+// Sama seperti app: semua bahagian dikira semula, kemudian ditolak yuran penuh pakej lama.
+// - Pakej ikut bilangan subjek paling banyak pada satu hari dalam sesi (drop di tengah bulan: pakej lama kekal bulan itu).
+// - Kelas penuh sesi tidak dibundar; kelas baharu/tamat = bahagian x baki kelas, bundar bawah 25 sen.
+// Drop sahaja: tarikh = hari terakhir kelas. Ada tambah: kelas didrop tamat sehari sebelum tarikh.
+const prev=s=>{const d=utc(s);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
+function classChange(kept,drops,adds,date,ses){
+  const [,s0,s1]=ses,to=adds.length?prev(date):date;
+  const all=[...kept,...adds.map(x=>({...x,add:true,from:date>s0?date:null})),...drops.filter(()=>to>=s0).map(x=>({...x,out:true,to:to<s1?to:null}))]
+    .sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  let top=[];
+  for(const d of [s0,date]){const on=all.filter(c=>(!c.from||c.from<=d)&&(!c.to||c.to>=d));if(on.length>top.length)top=on}
+  const share=top.length?packTotal(top)/top.length:0,base=Math.floor(share),odd=top.length?packTotal(top)-base*top.length:0;
+  const rows=all.map((c,i)=>{
+    const full=base+(i<odd?1:0),dates=classDates(c.day,s0,s1),n=dates.filter(d=>(!c.from||d>=c.from)&&(!c.to||d<=c.to)).length;
+    return{...c,full,total:dates.length,left:n,fee:(c.from||c.to)&&dates.length?roundFee(full*n/dates.length):full};
+  });
+  return{rows,sum:rows.reduce((s,x)=>s+x.fee,0),pack:packName(top)};
+}
+
+// ===== Keadaan =====
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rm=c=>(c<0?'-':'')+'RM'+(Math.abs(c)/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const KEY='kalkulator-yuran-1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let cfg=clone(DEF);
+try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const fresh=()=>({nama:'',level:'',sel:{},add:{},drop:{},paid:true,due:null,mula:today(),regOn:true,bookOn:true,bookN:null});
+let mode='reg',all={reg:fresh(),chg:fresh()},st=all.reg;
+const MONTHS=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const longDate=s=>{const d=utc(s);return DAYS[d.getUTCDay()]+', '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const shortDate=s=>{const d=utc(s);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)};
+const keyOf=(l,s)=>l+'|'+s;
+
+function picked(sel=st.sel){const r=[];for(const l of [st.level,...EXTRA.filter(e=>e!==st.level)])if(LEVELS[l])for(const [s,cl] of Object.entries(LEVELS[l].sub)){const k=keyOf(l,s);if(k in sel){const c=cl[sel[k]]||cl[0];r.push({k,level:l,name:s,type:LEVELS[l].type,classes:cl,group:c[0],day:c[1]})}}const o=Object.keys(sel);return r.sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k))}
+function packName(items){const n=t=>items.filter(i=>i.type===t).length,sr=n('sr'),sm=n('sm'),f=(t,c)=>NAMES[t][c-1]||c+' subjek';
+  return sr&&sm?(cfg.mix[sr+'+'+sm]!=null?'CAMPURAN':f('sr',sr)+' + '+f('sm',sm)):sr?f('sr',sr):sm?f('sm',sm):''}
+function compute(){
+  const items=picked(),ses=st.mula?sessionFor(st.mula):null,shares=items.length?fullShares(items):[];
+  items.forEach((x,i)=>{x.full=shares[i];if(ses)Object.assign(x,prorate(x.full,x.day,st.mula,ses));else x.fee=0});
+  const add=k=>items.reduce((s,x)=>s+x[k],0);
+  const monthly=add('full'),first=add('fee'),reg=st.regOn?Math.round(cfg.reg*100):0,disc=Math.round(reg*cfg.promo/100);
+  const bookN=st.bookN??items.length,books=st.bookOn?Math.round(bookN*cfg.book*100):0;
+  return{items,ses,monthly,first,reg,disc,bookN,books,pack:packName(items),total:first+reg-disc+books,ok:!!(items.length&&ses&&first>0)};
+}
+const plus=(l,k)=>l.reduce((s,x)=>s+x[k],0);
+function computeChg(){
+  const before=picked(),adds=picked(st.add),drops=before.filter(x=>x.k in st.drop),kept=before.filter(x=>!(x.k in st.drop)),after=[...kept,...adds];
+  const ses=st.mula?sessionFor(st.mula):null,changed=!!(adds.length||drops.length);
+  const sum=l=>l.length?fullShares(l).reduce((s,x)=>s+x,0):0,oldM=sum(before),newM=sum(after);
+  const c=before.length&&ses&&changed?classChange(kept,drops,adds,st.mula,ses):{rows:[],sum:oldM,pack:''};
+  const due=st.paid?0:Math.round((st.due??oldM/100)*100);
+  // Seperti app: lebihan tolak baki belum bayar dahulu; selebihnya kredit invois berikutnya. Buku dicaj berasingan.
+  const delta=c.sum-oldM,credit=Math.max(0,-(due+delta)),cut=delta+credit,empty=c.rows.filter(x=>x.add&&!x.left);
+  const bookN=st.bookN??adds.length,books=st.bookOn?Math.round(bookN*cfg.book*100):0;
+  return{before,adds,drops,after,ses,changed,oldM,newM,delta,empty,rows:c.rows,sum:c.sum,monthPack:c.pack,bookN,books,due,oldPack:packName(before),pack:packName(after),credit,cut,total:due+cut+books,ok:!!(before.length&&ses&&changed&&!empty.length)};
+}
+const line=x=>'- '+label(x)+(x.group?' '+x.group:'')+' ('+DAYS[x.day]+')';
+function messageChg(r){
+  if(!st.level||!r.before.length)return 'Pilih tahun dan subjek yang pelajar ambil sekarang.';
+  if(!r.changed)return 'Pilih subjek yang hendak ditambah atau didrop.';
+  if(!r.ses)return 'Tarikh ini tidak boleh dipakai. Pilih tarikh lain.';
+  if(r.empty.length)return 'Subjek baharu tiada kelas berbaki dalam sesi ini. Tambah mulai sesi berikutnya.';
+  const what=r.adds.length&&r.drops.length?'pertukaran subjek':r.adds.length?'penambahan subjek':'drop subjek',L=[];
+  L.push('Assalamualaikum dan salam sejahtera tuan/puan,','','Berikut ialah kiraan yuran untuk '+what+' di *Pusat Tuisyen Kota Ilmu*:','');
+  if(st.nama.trim())L.push('Nama pelajar: '+st.nama.trim());
+  L.push('Kelas: '+st.level,(r.adds.length?'Tarikh mula: ':'Hari terakhir kelas: ')+longDate(st.mula));
+  if(r.adds.length)L.push('','*Subjek ditambah*',...r.adds.map(line));
+  if(r.drops.length)L.push('','*Subjek didrop*',...r.drops.map(line));
+  L.push('','*Yuran bulanan*','Sekarang: '+r.oldPack+' ('+r.before.length+' subjek) '+rm(r.oldM),r.after.length?'Baharu: '+r.pack+' ('+r.after.length+' subjek) '+rm(r.newM):'Baharu: tiada subjek');
+  L.push('','*Kiraan '+r.ses[0]+'*');
+  if(!st.paid)L.push('Yuran belum dibayar: '+rm(r.due));
+  if(r.delta>0)L.push('Tambahan yuran (ikut baki kelas): '+rm(r.delta));
+  if(r.cut<0)L.push('Tolak lebihan yuran (ikut baki kelas): '+rm(r.cut));
+  if(!r.delta)L.push('Tiada perubahan yuran bulan ini');
+  if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
+  if(r.total>0)L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*');
+  if(r.credit)L.push(...(r.after.length?['*KREDIT BULAN DEPAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas, ditolak daripada invois bulan depan)']:['*JUMLAH DIPULANGKAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas)']));
+  if(!r.total&&!r.credit)L.push('*TIADA BAYARAN TAMBAHAN*');
+  if(r.after.length){
+    L.push('','Yuran bulan seterusnya: '+rm(r.newM)+' sebulan');
+    if(r.credit)L.push('Bulan depan selepas tolak kredit: '+rm(Math.max(0,r.newM-r.credit)));
+  }
+  const step=(!r.after.length?cfg.henti:r.total>0?cfg.setuju:cfg.kredit).trim();
+  if(step)L.push('','*Langkah seterusnya*',step);
+  L.push('','Terima kasih.');
+  return L.join('\n');
+}
+function message(r){
+  if(!st.level)return 'Pilih tahun, subjek dan tarikh mula. Mesej akan siap di sini.';
+  if(!r.items.length)return 'Pilih sekurang-kurangnya satu subjek.';
+  if(!r.ses)return 'Tarikh mula tidak boleh dipakai. Pilih tarikh lain.';
+  if(!r.first)return 'Tiada kelas berbaki dalam sesi ini. Pilih tarikh mula sesi seterusnya.';
+  const L=[],pro=r.first<r.monthly;
+  L.push('Assalamualaikum dan salam sejahtera tuan/puan,','','Terima kasih kerana memilih *Pusat Tuisyen Kota Ilmu*. Berikut ialah butiran yuran:','');
+  if(st.nama.trim())L.push('Nama pelajar: '+st.nama.trim());
+  L.push('Kelas: '+st.level,'Pakej: '+r.pack+' ('+r.items.length+' subjek)','Tarikh mula: '+longDate(st.mula),'','*Subjek*');
+  r.items.forEach(x=>L.push('- '+label(x)+(x.group?' '+x.group:'')+' ('+DAYS[x.day]+')'));
+  L.push('','*Yuran pertama*','Yuran bulanan '+r.ses[0]+': '+rm(r.first));
+  if(pro)L.push('(dikira ikut baki kelas; yuran penuh '+rm(r.monthly)+')');
+  if(r.reg){L.push('Yuran pendaftaran: '+rm(r.reg));if(r.disc)L.push('Promo pendaftaran '+cfg.promo+'%: '+rm(-r.disc))}
+  if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
+  L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*','','Yuran bulan seterusnya: '+rm(r.monthly)+' sebulan');
+  if(cfg.daftar.trim())L.push('','*Cara daftar*',cfg.daftar.trim());
+  if(cfg.bayar.trim())L.push('','*Cara bayar*',cfg.bayar.trim());
+  L.push('','Jika ada pertanyaan, sila balas mesej ini. Terima kasih.');
+  return L.join('\n');
+}
+const label=x=>x.level==='UPKK'?'UPKK '+x.name:x.name;
+
+const chip=(l,s,set='sel',cls='')=>{const k=keyOf(l,s),on=k in st[set];return `<button type="button" data-k="${esc(k)}" data-set="${set}" class="${on?cls:''}" aria-pressed="${on}">${esc(s)}</button>`};
+const none=s=>`<p class="hint" style="margin:0">${s}</p>`;
+const group=(set,skip)=>EXTRA.filter(e=>e!==st.level).map(e=>{const c=Object.keys(LEVELS[e].sub).filter(s=>!skip||!(keyOf(e,s) in st.sel)).map(s=>chip(e,s,set)).join('');return c&&`<h3>${esc(e==='Prasekolah / 3M'?'3M':e)}</h3><div class="chips">${c}</div>`}).join('');
+function drawChips(){
+  $('main').innerHTML=st.level?Object.keys(LEVELS[st.level].sub).map(s=>chip(st.level,s)).join(''):none('Pilih tahun dahulu.');
+  $('more').hidden=$('more2').hidden=!st.level;
+  $('extra').innerHTML=group('sel');
+  if(mode!=='chg')return;
+  const left=st.level?Object.keys(LEVELS[st.level].sub).filter(s=>!(keyOf(st.level,s) in st.sel)):[];
+  $('adds').innerHTML=left.map(s=>chip(st.level,s,'add')).join('')||none(st.level?'Semua subjek tahun ini sudah diambil.':'Pilih tahun dahulu.');
+  $('adds2').innerHTML=group('add',true);
+  $('drops').innerHTML=picked().map(x=>chip(x.level,x.name,'drop','off')).join('')||none('Pilih subjek sekarang dahulu.');
+}
+const pick=(x,set)=>x.classes.length>1?`<select data-c="${esc(x.k)}" data-set="${set}" id="${set}-${esc(x.k)}" aria-label="Kelas ${esc(x.name)}">${x.classes.map((c,i)=>`<option value="${i}"${i===st[set][x.k]?' selected':''}>${esc(c[0])}, ${DAYS[c[1]]}</option>`).join('')}</select>`:'';
+// Tarikh dibuka yang seterusnya, jika tarikh dipilih jatuh pada hari tutup
+function openBtn(){let d=st.mula;if(!d||d<'2026-01-01')return '';const end=SESSIONS.at(-1)[2];while(d<=end&&!sessionFor(d))d=next(d);return d<=end?`<button type="button" data-next="${d}">Guna ${longDate(d)}</button>`:''}
+const setText=(id,v)=>{$(id).textContent=v};
+const ln=(a,b)=>`<div class="ln"><span>${esc(a)}</span><span>${rm(b)}</span></div>`;
+const badDate=()=>`<div class="warn">${!st.mula?'Pilih tarikh.':closed(st.mula)?'Pusat tutup pada tarikh ini. Pilih hari lain.':'Tarikh ini di luar sesi takwim. Pilih tarikh lain.'}${openBtn()}</div>`;
+function finish(r,m,head,sub,lines,tot,amount){
+  setText('ses',r.ses?`Sesi ${r.ses[0]}: ${longDate(r.ses[1])} hingga ${longDate(r.ses[2])}.`:'');
+  setText('pk',head);setText('pkp',sub);$('lines').innerHTML=lines;setText('lTot',tot);
+  const v=r.ok?rm(amount):'RM0.00';setText('total',v);setText('total2',v);
+  if(document.activeElement!==$('bookN'))$('bookN').value=r.bookN;
+  $('msg').value=m;link();
+  for(const b of ['copy','copy2'])$(b).disabled=!r.ok;$('wa').style.display=r.ok?'':'none';
+}
+function update(){mode==='chg'?updateChg():updateReg()}
+function updateReg(){
+  const r=compute(),zero=r.items.filter(x=>r.ses&&!x.left),nx=st.mula&&nextSession(st.mula);
+  $('warn').innerHTML=!r.ses?badDate():zero.length?`<div class="warn">Tiada kelas berbaki dalam sesi ${esc(r.ses[0])} untuk ${esc(zero.map(x=>x.name).join(', '))}.${nx?`<button type="button" data-next="${nx[1]}">Mula sesi ${esc(nx[0])}</button>`:''}</div>`:'';
+  $('subs').innerHTML=r.items.map(x=>`<div class="sub"><b>${esc(label(x))}</b><span>${r.ses?rm(x.fee):''}</span>${pick(x,'sel')}<small>${x.classes.length>1?'':DAYS[x.day]+'. '}${r.ses?`${x.left} daripada ${x.total} kelas. ${x.first?'Kelas pertama '+shortDate(x.first)+'. ':''}`:''}Penuh ${rm(x.full)}</small></div>`).join('');
+  finish(r,message(r),r.pack||'Belum pilih subjek',r.items.length?rm(r.monthly)+' sebulan':'',
+    ln(r.ses?'Yuran bulanan '+r.ses[0]:'Yuran bulanan',r.first)+(st.regOn?ln('Yuran pendaftaran',r.reg)+(r.disc?ln('Promo '+cfg.promo+'%',-r.disc):''):'')+(st.bookOn?ln(`Yuran buku (${r.bookN})`,r.books):''),'Jumlah perlu dibayar',r.total);
+}
+function updateChg(){
+  const r=computeChg(),word=r.after.length?'Kredit bulan depan':'Jumlah dipulangkan';
+  $('curCls').innerHTML=r.before.filter(x=>x.classes.length>1).map(x=>`<div class="sub"><b>${esc(label(x))}</b><span></span>${pick(x,'sel')}</div>`).join('');
+  setText('lDate',r.adds.length||!r.drops.length?'Kelas baharu bermula':'Hari terakhir kelas (hari ini dikira)');
+  const nx=st.mula&&nextSession(st.mula);
+  $('warn').innerHTML=!r.ses?badDate():r.empty.length?`<div class="warn">Tiada kelas berbaki dalam sesi ${esc(r.ses[0])} untuk ${esc(r.empty.map(x=>x.name).join(', '))}. Subjek ini hanya boleh ditambah mulai sesi berikutnya.${nx?`<button type="button" data-next="${nx[1]}">Mula sesi ${esc(nx[0])}</button>`:''}</div>`:'';
+  $('subs').innerHTML=r.adds.map(x=>x.classes.length>1?`<div class="sub"><b>${esc(label(x))}</b><span class="tag">Tambah</span>${pick(x,'add')}</div>`:'').join('')+
+    (r.rows.length&&!r.empty.length?`<h3 class="calc">Kiraan ${esc(r.ses[0])}, pakej ${esc(r.monthPack)}</h3>`+r.rows.map(x=>`<div class="sub"><b>${esc(label(x))}</b><span>${rm(x.fee)}</span><small>${x.add?'Tambah. ':x.out?'Drop. ':''}${DAYS[x.day]}. ${x.from||x.to?`${x.left} daripada ${x.total} kelas x ${rm(x.full)}`:'Penuh'}</small></div>`).join('')+
+    `<div class="sub"><b>Jumlah bulan ini</b><span>${rm(r.sum)}</span><small>Tolak yuran pakej sekarang ${rm(r.oldM)} = ${r.delta<0?'lebihan':'tambahan'} ${rm(Math.abs(r.delta))}. Kiraan ini anggap pelajar dicaj yuran penuh bulan ini.</small></div>`:'');
+  for(const b of document.querySelectorAll('[data-paid]'))b.setAttribute('aria-pressed',(b.dataset.paid==='1')===st.paid);
+  $('owe').hidden=st.paid;if(document.activeElement!==$('due'))$('due').value=((st.due??r.oldM/100)).toFixed(2);
+  finish(r,messageChg(r),r.before.length?(!r.after.length?'Tiada subjek':r.pack===r.oldPack?r.pack:r.oldPack+' ke '+r.pack):'Belum pilih subjek',r.after.length?rm(r.newM)+' sebulan':'',
+    r.empty.length?'':(st.paid?'':ln('Yuran belum dibayar',r.due))+(r.cut||!r.credit?ln(r.cut<0?'Tolak lebihan yuran bulan ini':'Tambahan yuran bulan ini',r.cut):'')+(st.bookOn&&r.bookN?ln(`Yuran buku (${r.bookN})`,r.books):'')+(r.credit&&r.total?ln(word,r.credit):''),
+    r.credit&&!r.total?word:'Jumlah perlu dibayar',r.total||r.credit);
+  if(r.ok&&r.credit&&!r.total)setText('total2',(r.after.length?'Kredit ':'Refund ')+rm(r.credit));
+}
+const link=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)};
+function fill(){
+  $('nama').value=st.nama;$('level').value=st.level;$('mula').value=st.mula;$('regOn').checked=st.regOn;$('bookOn').checked=st.bookOn;
+  for(const k of ['reg','promo','book','daftar','bayar','setuju','kredit','henti'])$(k).value=cfg[k];
+  const c=mode==='chg';document.body.dataset.mode=mode;
+  for(const b of document.querySelectorAll('[data-mode]'))if(b!==document.body)b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  setText('hSub',c?'Subjek sekarang':'Subjek');setText('hDate',c?'Tarikh':'Tarikh mula');setText('lDate','Kelas pertama pelajar');
+  setText('bookHint',c?'Buku untuk subjek yang ditambah sahaja. Caj buku dalam app dibuat berasingan, di halaman Buku.':'Bilangan ikut jumlah subjek. Tukar jika ada subjek yang tidak perlukan buku.');
+  const box=(id,v,t)=>`<div><label for="${id}">${t}</label><input id="${id}" data-p="${id}" type="number" min="0" step="0.01" inputmode="decimal" value="${v}"></div>`;
+  $('pSR').innerHTML=cfg.sr.map((v,i)=>box('sr-'+i,v,(i+1)+' subjek')).join('');
+  $('pSM').innerHTML=cfg.sm.map((v,i)=>box('sm-'+i,v,(i+1)+' subjek')).join('');
+  $('pMX').innerHTML=Object.entries(cfg.mix).map(([k,v])=>box('mix-'+k,v,k.replace('+',' + '))).join('');
+  drawChips();update();
+}
+$('level').innerHTML='<option value="">Pilih</option>'+Object.keys(LEVELS).map(l=>`<option>${esc(l)}</option>`).join('');
+
+// ===== Peristiwa =====
+const num=v=>Math.max(0,Number(v)||0);
+document.addEventListener('input',e=>{
+  const t=e.target,i=t.id;
+  if(i==='msg'){link();return}
+  if(i==='level'){st.level=t.value;st.sel={};st.add={};st.drop={};st.bookN=st.due=null;drawChips()}
+  else if(i==='nama'||i==='mula')st[i]=t.value;
+  else if(i==='regOn'||i==='bookOn')st[i]=t.checked;
+  else if(i==='due')st.due=t.value===''?null:num(t.value);
+  else if(i==='bookN')st.bookN=t.value===''?null:Math.floor(num(t.value));
+  else if(i==='reg'||i==='book'){cfg[i]=num(t.value);save()}
+  else if(i==='promo'){cfg.promo=Math.min(100,num(t.value));save()}
+  else if(i==='daftar'||i==='bayar'||i==='setuju'||i==='kredit'||i==='henti'){cfg[i]=t.value;save()}
+  else if(t.dataset.p){const [g,k]=t.dataset.p.split('-');cfg[g][k]=num(t.value);save()}
+  else if(t.dataset.c)st[t.dataset.set][t.dataset.c]=+t.value;
+  else return;
+  update();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){
+    const k=b.dataset.k,set=b.dataset.set;
+    if(k in st[set])delete st[set][k];else st[set][k]=0;
+    if(set==='sel'){delete st.add[k];delete st.drop[k];st.due=null}
+    if(set!=='drop')st.bookN=null;
+    drawChips();document.querySelector(`[data-set=${set}][data-k="${CSS.escape(k)}"]`)?.focus();update();
+  }
+  else if(b.dataset.mode){mode=b.dataset.mode;st=all[mode];fill()}
+  else if(b.dataset.paid){st.paid=b.dataset.paid==='1';update()}
+  else if(b.dataset.next){st.mula=b.dataset.next;$('mula').value=st.mula;update()}
+  else if(b.id==='reset'){st=all[mode]=fresh();fill();$('more').open=$('more2').open=false;scrollTo(0,0)}
+  else if(b.id==='asal'){cfg=clone(DEF);save();fill()}
+  else if(b.id==='copy'||b.id==='copy2'){
+    const say=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Salin mesej'},2000)};
+    const old=()=>{const m=$('msg');m.focus();m.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}say(ok?'Sudah disalin':'Tekan lama untuk salin')};
+    if(navigator.clipboard)navigator.clipboard.writeText($('msg').value).then(()=>say('Sudah disalin'),old);else old();
+  }
+});
+const start=d=>{if(d&&d.all){all={reg:Object.assign(fresh(),d.all.reg),chg:Object.assign(fresh(),d.all.chg)};mode=d.mode==='chg'?'chg':'reg';st=all[mode]}fill()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({all,mode}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
