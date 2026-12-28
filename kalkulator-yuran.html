@@ -96,6 +96,7 @@ body[data-mode=reg] .chg,body[data-mode=chg] .reg,[hidden]{display:none!importan
 <h3><label for="bayar">Cara bayar</label></h3><textarea id="bayar" rows="5"></textarea>
 <h3><label for="setuju">Langkah seterusnya (ada bayaran)</label></h3><textarea id="setuju" rows="6"></textarea>
 <h3><label for="kredit">Langkah seterusnya (tiada bayaran)</label></h3><textarea id="kredit" rows="4"></textarea>
+<h3><label for="henti">Langkah seterusnya (berhenti semua subjek)</label></h3><textarea id="henti" rows="4"></textarea>
 <p class="hint">Disimpan dalam peranti ini sahaja. <button type="button" id="asal">Kembali ke tetapan asal</button></p></details></section>
 </div>
 <div class="out">
@@ -136,7 +137,8 @@ const DEF={sr:[69,129,179,229,269,309,339,369,389],sm:[79,149,209,259,299],mix:{
 daftar:'Daftar di: https://kotailmu.pages.dev/register\n(tekan "Daftar pelajar baharu", kemudian "Daftar terus")',
 bayar:'1. Dalam talian (FPX / DuitNow QR) melalui app Kota Ilmu di pautan di atas, atau\n2. Tunai di kaunter Pusat Tuisyen Kota Ilmu.',
 setuju:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan invois akan dikeluarkan.\nInvois boleh dilihat dan dibayar dalam app, di bahagian Invois:\nhttps://kotailmu.pages.dev',
-kredit:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan kredit, jika ada, akan ditolak dalam invois bulan depan.'};
+kredit:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan kredit, jika ada, akan ditolak dalam invois bulan depan.',
+henti:'Ini kiraan sahaja. Jika tuan/puan setuju untuk berhenti semua subjek, sila balas SETUJU.\nSelepas itu kami kemas kini app Kota Ilmu dan uruskan pemulangan lebihan yuran, jika ada.'};
 
 // ===== Kiraan (semua wang dalam sen) =====
 const utc=s=>new Date(s+'T00:00:00Z');
@@ -228,7 +230,7 @@ function messageChg(r){
   if(!st.level||!r.before.length)return 'Pilih tahun dan subjek yang pelajar ambil sekarang.';
   if(!r.changed)return 'Pilih subjek yang hendak ditambah atau didrop.';
   if(!r.ses)return 'Tarikh ini tidak boleh dipakai. Pilih tarikh lain.';
-  if(r.empty.length)return 'Subjek baharu tiada kelas berbaki dalam sesi ini. Pilih tarikh mula sesi seterusnya.';
+  if(r.empty.length)return 'Subjek baharu tiada kelas berbaki dalam sesi ini. Tambah mulai sesi berikutnya.';
   const what=r.adds.length&&r.drops.length?'pertukaran subjek':r.adds.length?'penambahan subjek':'drop subjek',L=[];
   L.push('Assalamualaikum dan salam sejahtera tuan/puan,','','Berikut ialah kiraan yuran untuk '+what+' di *Pusat Tuisyen Kota Ilmu*:','');
   if(st.nama.trim())L.push('Nama pelajar: '+st.nama.trim());
@@ -243,13 +245,13 @@ function messageChg(r){
   if(!r.delta)L.push('Tiada perubahan yuran bulan ini');
   if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
   if(r.total>0)L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*');
-  if(r.credit)L.push('*KREDIT BULAN DEPAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas, ditolak daripada invois bulan depan)');
+  if(r.credit)L.push(...(r.after.length?['*KREDIT BULAN DEPAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas, ditolak daripada invois bulan depan)']:['*JUMLAH DIPULANGKAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas)']));
   if(!r.total&&!r.credit)L.push('*TIADA BAYARAN TAMBAHAN*');
   if(r.after.length){
     L.push('','Yuran bulan seterusnya: '+rm(r.newM)+' sebulan');
     if(r.credit)L.push('Bulan depan selepas tolak kredit: '+rm(Math.max(0,r.newM-r.credit)));
   }
-  const step=(r.total>0?cfg.setuju:cfg.kredit).trim();
+  const step=(!r.after.length?cfg.henti:r.total>0?cfg.setuju:cfg.kredit).trim();
   if(step)L.push('','*Langkah seterusnya*',step);
   L.push('','Terima kasih.');
   return L.join('\n');
@@ -312,25 +314,25 @@ function updateReg(){
     ln(r.ses?'Yuran bulanan '+r.ses[0]:'Yuran bulanan',r.first)+(st.regOn?ln('Yuran pendaftaran',r.reg)+(r.disc?ln('Promo '+cfg.promo+'%',-r.disc):''):'')+(st.bookOn?ln(`Yuran buku (${r.bookN})`,r.books):''),'Jumlah perlu dibayar',r.total);
 }
 function updateChg(){
-  const r=computeChg();
+  const r=computeChg(),word=r.after.length?'Kredit bulan depan':'Jumlah dipulangkan';
   $('curCls').innerHTML=r.before.filter(x=>x.classes.length>1).map(x=>`<div class="sub"><b>${esc(label(x))}</b><span></span>${pick(x,'sel')}</div>`).join('');
   setText('lDate',r.adds.length||!r.drops.length?'Kelas baharu bermula':'Hari terakhir kelas (hari ini dikira)');
   const nx=st.mula&&nextSession(st.mula);
-  $('warn').innerHTML=!r.ses?badDate():r.empty.length?`<div class="warn">Tiada kelas berbaki dalam sesi ${esc(r.ses[0])} untuk ${esc(r.empty.map(x=>x.name).join(', '))}.${nx?`<button type="button" data-next="${nx[1]}">Mula sesi ${esc(nx[0])}</button>`:''}</div>`:'';
+  $('warn').innerHTML=!r.ses?badDate():r.empty.length?`<div class="warn">Tiada kelas berbaki dalam sesi ${esc(r.ses[0])} untuk ${esc(r.empty.map(x=>x.name).join(', '))}. Subjek ini hanya boleh ditambah mulai sesi berikutnya.${nx?`<button type="button" data-next="${nx[1]}">Mula sesi ${esc(nx[0])}</button>`:''}</div>`:'';
   $('subs').innerHTML=r.adds.map(x=>x.classes.length>1?`<div class="sub"><b>${esc(label(x))}</b><span class="tag">Tambah</span>${pick(x,'add')}</div>`:'').join('')+
     (r.rows.length?`<h3 class="calc">Kiraan ${esc(r.ses[0])}, pakej ${esc(r.monthPack)}</h3>`+r.rows.map(x=>`<div class="sub"><b>${esc(label(x))}</b><span>${rm(x.fee)}</span><small>${x.add?'Tambah. ':x.out?'Drop. ':''}${DAYS[x.day]}. ${x.from||x.to?`${x.left} daripada ${x.total} kelas x ${rm(x.full)}`:'Penuh'}</small></div>`).join('')+
     `<div class="sub"><b>Jumlah bulan ini</b><span>${rm(r.sum)}</span><small>Tolak yuran pakej sekarang ${rm(r.oldM)} = ${r.delta<0?'lebihan':'tambahan'} ${rm(Math.abs(r.delta))}. Kiraan ini anggap pelajar dicaj yuran penuh bulan ini.</small></div>`:'');
   for(const b of document.querySelectorAll('[data-paid]'))b.setAttribute('aria-pressed',(b.dataset.paid==='1')===st.paid);
   $('owe').hidden=st.paid;if(document.activeElement!==$('due'))$('due').value=((st.due??r.oldM/100)).toFixed(2);
   finish(r,messageChg(r),r.before.length?(!r.after.length?'Tiada subjek':r.pack===r.oldPack?r.pack:r.oldPack+' ke '+r.pack):'Belum pilih subjek',r.after.length?rm(r.newM)+' sebulan':'',
-    (st.paid?'':ln('Yuran belum dibayar',r.due))+(r.cut||!r.credit?ln(r.cut<0?'Tolak lebihan yuran bulan ini':'Tambahan yuran bulan ini',r.cut):'')+(st.bookOn&&r.bookN?ln(`Yuran buku (${r.bookN})`,r.books):'')+(r.credit&&r.total?ln('Kredit bulan depan',r.credit):''),
-    r.credit&&!r.total?'Kredit bulan depan':'Jumlah perlu dibayar',r.total||r.credit);
-  if(r.ok&&r.credit&&!r.total)setText('total2','Kredit '+rm(r.credit));
+    (st.paid?'':ln('Yuran belum dibayar',r.due))+(r.cut||!r.credit?ln(r.cut<0?'Tolak lebihan yuran bulan ini':'Tambahan yuran bulan ini',r.cut):'')+(st.bookOn&&r.bookN?ln(`Yuran buku (${r.bookN})`,r.books):'')+(r.credit&&r.total?ln(word,r.credit):''),
+    r.credit&&!r.total?word:'Jumlah perlu dibayar',r.total||r.credit);
+  if(r.ok&&r.credit&&!r.total)setText('total2',(r.after.length?'Kredit ':'Refund ')+rm(r.credit));
 }
 const link=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)};
 function fill(){
   $('nama').value=st.nama;$('level').value=st.level;$('mula').value=st.mula;$('regOn').checked=st.regOn;$('bookOn').checked=st.bookOn;
-  for(const k of ['reg','promo','book','daftar','bayar','setuju','kredit'])$(k).value=cfg[k];
+  for(const k of ['reg','promo','book','daftar','bayar','setuju','kredit','henti'])$(k).value=cfg[k];
   const c=mode==='chg';document.body.dataset.mode=mode;
   for(const b of document.querySelectorAll('[data-mode]'))if(b!==document.body)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   setText('hSub',c?'Subjek sekarang':'Subjek');setText('hDate',c?'Tarikh':'Tarikh mula');setText('lDate','Kelas pertama pelajar');
@@ -355,7 +357,7 @@ document.addEventListener('input',e=>{
   else if(i==='bookN')st.bookN=t.value===''?null:Math.floor(num(t.value));
   else if(i==='reg'||i==='book'){cfg[i]=num(t.value);save()}
   else if(i==='promo'){cfg.promo=Math.min(100,num(t.value));save()}
-  else if(i==='daftar'||i==='bayar'||i==='setuju'||i==='kredit'){cfg[i]=t.value;save()}
+  else if(i==='daftar'||i==='bayar'||i==='setuju'||i==='kredit'||i==='henti'){cfg[i]=t.value;save()}
   else if(t.dataset.p){const [g,k]=t.dataset.p.split('-');cfg[g][k]=num(t.value);save()}
   else if(t.dataset.c)st[t.dataset.set][t.dataset.c]=+t.value;
   else return;
