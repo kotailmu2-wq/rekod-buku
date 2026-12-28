@@ -320,12 +320,12 @@ function updateChg(){
   const nx=st.mula&&nextSession(st.mula);
   $('warn').innerHTML=!r.ses?badDate():r.empty.length?`<div class="warn">Tiada kelas berbaki dalam sesi ${esc(r.ses[0])} untuk ${esc(r.empty.map(x=>x.name).join(', '))}. Subjek ini hanya boleh ditambah mulai sesi berikutnya.${nx?`<button type="button" data-next="${nx[1]}">Mula sesi ${esc(nx[0])}</button>`:''}</div>`:'';
   $('subs').innerHTML=r.adds.map(x=>x.classes.length>1?`<div class="sub"><b>${esc(label(x))}</b><span class="tag">Tambah</span>${pick(x,'add')}</div>`:'').join('')+
-    (r.rows.length?`<h3 class="calc">Kiraan ${esc(r.ses[0])}, pakej ${esc(r.monthPack)}</h3>`+r.rows.map(x=>`<div class="sub"><b>${esc(label(x))}</b><span>${rm(x.fee)}</span><small>${x.add?'Tambah. ':x.out?'Drop. ':''}${DAYS[x.day]}. ${x.from||x.to?`${x.left} daripada ${x.total} kelas x ${rm(x.full)}`:'Penuh'}</small></div>`).join('')+
+    (r.rows.length&&!r.empty.length?`<h3 class="calc">Kiraan ${esc(r.ses[0])}, pakej ${esc(r.monthPack)}</h3>`+r.rows.map(x=>`<div class="sub"><b>${esc(label(x))}</b><span>${rm(x.fee)}</span><small>${x.add?'Tambah. ':x.out?'Drop. ':''}${DAYS[x.day]}. ${x.from||x.to?`${x.left} daripada ${x.total} kelas x ${rm(x.full)}`:'Penuh'}</small></div>`).join('')+
     `<div class="sub"><b>Jumlah bulan ini</b><span>${rm(r.sum)}</span><small>Tolak yuran pakej sekarang ${rm(r.oldM)} = ${r.delta<0?'lebihan':'tambahan'} ${rm(Math.abs(r.delta))}. Kiraan ini anggap pelajar dicaj yuran penuh bulan ini.</small></div>`:'');
   for(const b of document.querySelectorAll('[data-paid]'))b.setAttribute('aria-pressed',(b.dataset.paid==='1')===st.paid);
   $('owe').hidden=st.paid;if(document.activeElement!==$('due'))$('due').value=((st.due??r.oldM/100)).toFixed(2);
   finish(r,messageChg(r),r.before.length?(!r.after.length?'Tiada subjek':r.pack===r.oldPack?r.pack:r.oldPack+' ke '+r.pack):'Belum pilih subjek',r.after.length?rm(r.newM)+' sebulan':'',
-    (st.paid?'':ln('Yuran belum dibayar',r.due))+(r.cut||!r.credit?ln(r.cut<0?'Tolak lebihan yuran bulan ini':'Tambahan yuran bulan ini',r.cut):'')+(st.bookOn&&r.bookN?ln(`Yuran buku (${r.bookN})`,r.books):'')+(r.credit&&r.total?ln(word,r.credit):''),
+    r.empty.length?'':(st.paid?'':ln('Yuran belum dibayar',r.due))+(r.cut||!r.credit?ln(r.cut<0?'Tolak lebihan yuran bulan ini':'Tambahan yuran bulan ini',r.cut):'')+(st.bookOn&&r.bookN?ln(`Yuran buku (${r.bookN})`,r.books):'')+(r.credit&&r.total?ln(word,r.credit):''),
     r.credit&&!r.total?word:'Jumlah perlu dibayar',r.total||r.credit);
   if(r.ok&&r.credit&&!r.total)setText('total2',(r.after.length?'Kredit ':'Refund ')+rm(r.credit));
 }
