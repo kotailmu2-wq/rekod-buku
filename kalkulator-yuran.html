@@ -122,13 +122,14 @@ const SESSIONS=[['Disember 2026','2026-12-02','2026-12-29'],['Januari 2027','202
 const CLOSED=[['2026-12-01','2026-12-01'],['2027-03-07','2027-03-14'],['2027-05-15','2027-05-21'],['2027-07-29','2027-07-31'],['2027-08-29','2027-08-31'],['2027-10-27','2027-10-30'],['2027-11-29','2027-11-30']];
 const DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 const BM='Bahasa Melayu',BI='Bahasa Inggeris',MT='Matematik',SC='Sains',SJ='Sejarah';
-// Kelas: subjek -> [[kumpulan, hari 0-6], ...]. type menentukan jadual harga.
+const NEW='2026-12-30'; // kumpulan atau hari baharu bermula pada tarikh ini
+// Kelas: subjek -> [[kumpulan, hari 0-6, tarikh kelas bermula jika baharu], ...]. type menentukan jadual harga.
 const LEVELS={
-'Prasekolah / 3M':{type:'sm',sub:{'Membaca':[['Group 1',1],['Group 2',3],['Group 3',6],['Group 4',6],['Group 5',6],['Group 6',5]],'Menulis':[['',6]],'Mengira':[['Group 1',1],['Group 2',6]],'Reading':[['Group 1',4],['Group 2',6]]}},
+'Prasekolah / 3M':{type:'sm',sub:{'Membaca':[['Group 1',1],['Group 2',3],['Group 3',6],['Group 4',6],['Group 5',6],['Group 6',5]],'Menulis':[['',6]],'Mengira':[['Group 1',1],['Group 2',6]],'Reading':[['Group 1',4,NEW],['Group 2',6]]}},
 'Tahun 1':{type:'sr',sub:{[BM]:[['',6]],[BI]:[['',3]],[MT]:[['',3]],[SC]:[['',6]]}},
 'Tahun 2':{type:'sr',sub:{[BM]:[['',6]],[BI]:[['',3]],[MT]:[['',3]],[SC]:[['',6]]}},
-'Tahun 3':{type:'sr',sub:{[BM]:[['',1]],[BI]:[['',2]],[MT]:[['Group 1',2],['Group 2',2]],[SC]:[['',1]]}},
-'Tahun 4':{type:'sr',sub:{[BM]:[['Group 1',1],['Group 2',4]],[BI]:[['Group 1',2],['Group 2',2]],[MT]:[['Group 1',2],['Group 2',2]],[SC]:[['Group 1',1],['Group 2',4]]}},
+'Tahun 3':{type:'sr',sub:{[BM]:[['Group 1',1]],[BI]:[['Group 1',2]],[MT]:[['Group 1',2],['Group 2',2,NEW]],[SC]:[['Group 1',1]]}},
+'Tahun 4':{type:'sr',sub:{[BM]:[['Group 1',1],['Group 2',4,NEW]],[BI]:[['Group 1',2],['Group 2',2,NEW]],[MT]:[['Group 1',2],['Group 2',2,NEW]],[SC]:[['Group 1',1],['Group 2',4,NEW]]}},
 'Tahun 5':{type:'sr',sub:{[BM]:[['',3]],[BI]:[['',4]],[MT]:[['',4]],[SC]:[['',3]]}},
 'Tahun 6':{type:'sr',sub:{[BM]:[['Group 1',3],['Group 2',5]],[BI]:[['',4]],[MT]:[['',4]],[SC]:[['Group 1',3],['Group 2',5]]}},
 'Tingkatan 1':{type:'sm',sub:{[BM]:[['',6]],[BI]:[['',5]],[MT]:[['',5]],[SC]:[['',6]],[SJ]:[['',6]]}},
@@ -159,9 +160,9 @@ const nextSession=d=>SESSIONS.find(s=>s[1]>d);
 function classDates(day,from,to){const r=[];for(let d=from;d<=to;d=next(d))if(utc(d).getUTCDay()===day&&!closed(d))r.push(d);return r}
 // Ke bawah ke 0/25/50/75 sen
 const roundFee=c=>Math.floor(Math.round(c*100)/2500)*25;
-function prorate(cents,day,start,ses){
-  const all=classDates(day,ses[1],ses[2]),left=all.filter(d=>d>=start);
-  const full=start<=ses[1]||!all.length;
+function prorate(cents,day,start,ses,opens=''){
+  const all=classDates(day,ses[1],ses[2]),left=all.filter(d=>d>=start&&d>=opens);
+  const full=(start<=ses[1]&&opens<=ses[1])||!all.length;
   return{total:all.length,left:full?all.length:left.length,first:left[0],fee:full?cents:roundFee(cents*left.length/all.length)};
 }
 const shareOut=(total,n)=>{const b=Math.floor(total/n),x=total-b*n;return Array.from({length:n},(_,i)=>b+(i<x?1:0))};
@@ -190,7 +191,7 @@ function classChange(kept,drops,adds,date,ses){
   for(const d of [s0,date]){const on=all.filter(c=>(!c.from||c.from<=d)&&(!c.to||c.to>=d));if(on.length>top.length)top=on}
   const share=top.length?packTotal(top)/top.length:0,base=Math.floor(share),odd=top.length?packTotal(top)-base*top.length:0;
   const rows=all.map((c,i)=>{
-    const full=base+(i<odd?1:0),dates=classDates(c.day,s0,s1),n=dates.filter(d=>(!c.from||d>=c.from)&&(!c.to||d<=c.to)).length;
+    const full=base+(i<odd?1:0),dates=classDates(c.day,s0,s1),n=dates.filter(d=>(!c.from||d>=c.from)&&(!c.to||d<=c.to)&&(!c.add||!c.opens||d>=c.opens)).length;
     return{...c,full,total:dates.length,left:n,fee:(c.from||c.to)&&dates.length?roundFee(full*n/dates.length):full};
   });
   return{rows,sum:rows.reduce((s,x)=>s+x.fee,0),pack:packName(top)};
@@ -212,12 +213,12 @@ const longDate=s=>{const d=utc(s);return DAYS[d.getUTCDay()]+', '+d.getUTCDate()
 const shortDate=s=>{const d=utc(s);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)};
 const keyOf=(l,s)=>l+'|'+s;
 
-function picked(sel=st.sel){const r=[];for(const l of [st.level,...EXTRA.filter(e=>e!==st.level)])if(LEVELS[l])for(const [s,cl] of Object.entries(LEVELS[l].sub)){const k=keyOf(l,s);if(k in sel){const c=cl[sel[k]]||cl[0];r.push({k,level:l,name:s,type:LEVELS[l].type,classes:cl,group:c[0],day:c[1]})}}const o=Object.keys(sel);return r.sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k))}
+function picked(sel=st.sel){const r=[];for(const l of [st.level,...EXTRA.filter(e=>e!==st.level)])if(LEVELS[l])for(const [s,cl] of Object.entries(LEVELS[l].sub)){const k=keyOf(l,s);if(k in sel){const c=cl[sel[k]]||cl[0];r.push({k,level:l,name:s,type:LEVELS[l].type,classes:cl,group:c[0],day:c[1],opens:c[2]})}}const o=Object.keys(sel);return r.sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k))}
 function packName(items){const n=t=>items.filter(i=>i.type===t).length,sr=n('sr'),sm=n('sm'),f=(t,c)=>NAMES[t][c-1]||c+' subjek';
   return sr&&sm?(cfg.mix[sr+'+'+sm]!=null?'CAMPURAN':f('sr',sr)+' + '+f('sm',sm)):sr?f('sr',sr):sm?f('sm',sm):''}
 function compute(){
   const items=picked(),ses=st.mula?sessionFor(st.mula):null,shares=items.length?fullShares(items):[];
-  items.forEach((x,i)=>{x.full=shares[i];if(ses)Object.assign(x,prorate(x.full,x.day,st.mula,ses));else x.fee=0});
+  items.forEach((x,i)=>{x.full=shares[i];if(ses)Object.assign(x,prorate(x.full,x.day,st.mula,ses,x.opens));else x.fee=0});
   const add=k=>items.reduce((s,x)=>s+x[k],0);
   const monthly=add('full'),first=add('fee'),reg=st.regOn?Math.round(cfg.reg*100):0,disc=Math.round(reg*cfg.promo/100);
   const bookN=st.bookN??items.length,books=st.bookOn?Math.round(bookN*cfg.book*100):0;
