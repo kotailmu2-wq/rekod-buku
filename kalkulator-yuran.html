@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalkulator yuran Kota Ilmu</title>
-<meta name="claude:search" content="Kalkulator yuran tuisyen untuk admin. Pilih tahun, subjek dan tarikh mula; pakej, yuran prorata, yuran pendaftaran, diskaun promo dan yuran buku dikira sendiri. Mesej siap untuk disalin dan dihantar kepada ibu bapa. Rupa merah dan emas.">
+<meta name="claude:search" content="Kalkulator yuran tuisyen untuk admin. Pilih tahun, subjek dan tarikh mula; pakej, yuran prorata, yuran pendaftaran, diskaun promo dan yuran buku dikira sendiri. Ada juga kiraan tambah atau drop subjek, personal class dan home tuition. Mesej siap untuk disalin dan dihantar kepada ibu bapa. Rupa merah dan emas.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
@@ -55,7 +55,7 @@ nav{display:flex;gap:4px;max-width:1180px;margin:auto;padding:0 max(5vw,16px);bo
 @media(min-width:1310px){nav{padding-inline:0}}
 nav button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;padding:14px 12px;color:var(--mut)}
 nav button[aria-pressed=true]{color:var(--red);border-color:var(--fill)}
-body[data-mode=reg] .chg,body[data-mode=chg] .reg,[hidden]{display:none!important}
+body[data-mode=reg] :is(.chg,.ht):not(.reg),body[data-mode=chg] :is(.reg,.ht):not(.chg),body[data-mode=ht] :is(.reg,.chg):not(.ht),[hidden]{display:none!important}
 .chips button.off{text-decoration:line-through}
 .calc{font-size:15px;margin:16px 0 6px}
 .sub .tag{color:var(--red);font-weight:600}
@@ -66,21 +66,25 @@ body[data-mode=reg] .chg,body[data-mode=chg] .reg,[hidden]{display:none!importan
 .bar strong{font-size:22px;font-variant-numeric:tabular-nums}.bar .go{flex:0 0 auto}}
 </style></head><body>
 <header><div><h1>Kalkulator yuran</h1><button id="reset" type="button">Kosongkan</button></div></header>
-<nav aria-label="Jenis kiraan"><button type="button" data-mode="reg">Pendaftaran baharu</button><button type="button" data-mode="chg">Tambah / drop subjek</button></nav>
+<nav aria-label="Jenis kiraan"><button type="button" data-mode="reg">Pendaftaran baharu</button><button type="button" data-mode="chg">Tambah / drop subjek</button><button type="button" data-mode="ht">Personal / home tuition</button></nav>
 <main>
 <div>
 <section><h2>Pelajar</h2><div class="two">
 <div><label for="nama">Nama pelajar (pilihan)</label><input id="nama" autocomplete="off"></div>
 <div><label for="level">Tahun pada 2027</label><select id="level"></select></div></div></section>
+<section class="ht"><h2>Jenis kelas dan pakej</h2><div class="chips" role="group" aria-label="Jenis kelas"><button type="button" data-kind="pc">Personal class</button><button type="button" data-kind="ht">Home tuition</button></div>
+<div class="chips" role="group" aria-label="Pakej" id="htPacks" style="margin-top:12px"></div></section>
+<section class="ht" id="mile"><h2>Mileage</h2><div class="chips" role="group" aria-label="Jarak"><button type="button" data-km="0">Bawah 5 km</button><button type="button" data-km="a">5 hingga 10 km</button><button type="button" data-km="b">Lebih 10 km</button></div>
+<div style="margin-top:12px"><label for="visits">Bilangan kelas sebulan</label><input id="visits" type="number" min="0" step="1" inputmode="numeric"><p class="hint">Mileage dikira bagi setiap kelas. Asalnya 1 jam bagi setiap kelas; tukar jika satu kelas lebih lama.</p></div></section>
 <section><h2 id="hSub">Subjek</h2><div class="chips" id="main"></div>
-<details id="more"><summary>Jawi, UPKK dan 3M</summary><div id="extra"></div></details><div id="curCls" class="chg"></div></section>
+<details id="more"><summary>Jawi, UPKK dan 3M</summary><div id="extra"></div></details><div id="curCls" class="chg"></div><div class="ht" style="margin-top:8px"><label for="other">Subjek lain (pilihan, asingkan dengan koma)</label><input id="other" autocomplete="off"></div></section>
 <section class="chg"><h2>Tambah subjek</h2><div class="chips" id="adds"></div><details id="more2"><summary>Jawi, UPKK dan 3M</summary><div id="adds2"></div></details>
 <h2 style="margin-top:20px">Drop subjek</h2><div class="chips" id="drops"></div></section>
 <section><h2 id="hDate">Tarikh mula</h2><div class="two"><div><label for="mula" id="lDate">Kelas pertama pelajar</label><input id="mula" type="date" min="2026-12-02" max="2027-11-28"></div></div>
 <p class="hint" id="ses"></p><div id="warn"></div><div id="subs"></div></section>
 <section class="chg"><h2>Yuran bulan ini</h2><div class="chips" role="group" aria-label="Status yuran bulan ini"><button type="button" data-paid="1">Sudah bayar</button><button type="button" data-paid="0">Belum bayar</button></div>
 <div id="owe" style="margin-top:12px"><label for="due">Jumlah belum dibayar (RM)</label><input id="due" type="number" min="0" step="0.01" inputmode="decimal"><p class="hint">Diisi dengan yuran pakej sekarang. Tukar jika invois dalam app berbeza, atau ada tunggakan bulan lain.</p></div></section>
-<section class="reg"><h2>Pendaftaran</h2><label class="tick"><input type="checkbox" id="regOn" checked>Kenakan yuran pendaftaran</label>
+<section class="reg ht"><h2>Pendaftaran</h2><label class="tick"><input type="checkbox" id="regOn" checked>Kenakan yuran pendaftaran</label>
 <div class="two"><div><label for="reg">Yuran pendaftaran (RM)</label><input id="reg" type="number" min="0" step="0.01" inputmode="decimal"></div>
 <div><label for="promo">Promo bulan ini (%)</label><input id="promo" type="number" min="0" max="100" step="1" inputmode="decimal"></div></div>
 <p class="hint">Diskaun ditolak daripada yuran pendaftaran sahaja. Nilai ini kekal untuk pelajar seterusnya sehingga anda ubah.</p></section>
@@ -92,11 +96,14 @@ body[data-mode=reg] .chg,body[data-mode=chg] .reg,[hidden]{display:none!importan
 <h3>Sekolah rendah, Jawi dan UPKK (RM sebulan, ikut bilangan subjek)</h3><div class="price" id="pSR"></div>
 <h3>Sekolah menengah dan 3M</h3><div class="price" id="pSM"></div>
 <h3>Campuran rendah + 3M</h3><div class="price" id="pMX"></div>
+<h3>Personal class dan home tuition</h3><div class="price" id="pHT"></div>
 <h3><label for="daftar">Cara daftar</label></h3><textarea id="daftar" rows="4"></textarea>
 <h3><label for="bayar">Cara bayar</label></h3><textarea id="bayar" rows="5"></textarea>
 <h3><label for="setuju">Langkah seterusnya (ada bayaran)</label></h3><textarea id="setuju" rows="6"></textarea>
 <h3><label for="kredit">Langkah seterusnya (tiada bayaran)</label></h3><textarea id="kredit" rows="4"></textarea>
 <h3><label for="henti">Langkah seterusnya (berhenti semua subjek)</label></h3><textarea id="henti" rows="4"></textarea>
+<h3><label for="daftarHT">Cara daftar (personal / home tuition)</label></h3><textarea id="daftarHT" rows="4"></textarea>
+<h3><label for="bayarHT">Cara bayar (personal / home tuition)</label></h3><textarea id="bayarHT" rows="4"></textarea>
 <p class="hint">Disimpan dalam peranti ini sahaja. <button type="button" id="asal">Kembali ke tetapan asal</button></p></details></section>
 </div>
 <div class="out">
@@ -115,13 +122,14 @@ const SESSIONS=[['Disember 2026','2026-12-02','2026-12-29'],['Januari 2027','202
 const CLOSED=[['2026-12-01','2026-12-01'],['2027-03-07','2027-03-14'],['2027-05-15','2027-05-21'],['2027-07-29','2027-07-31'],['2027-08-29','2027-08-31'],['2027-10-27','2027-10-30'],['2027-11-29','2027-11-30']];
 const DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 const BM='Bahasa Melayu',BI='Bahasa Inggeris',MT='Matematik',SC='Sains',SJ='Sejarah';
-// Kelas: subjek -> [[kumpulan, hari 0-6], ...]. type menentukan jadual harga.
+const NEW='2026-12-30'; // kumpulan atau hari baharu bermula pada tarikh ini
+// Kelas: subjek -> [[kumpulan, hari 0-6, tarikh kelas bermula jika baharu], ...]. type menentukan jadual harga.
 const LEVELS={
-'Prasekolah / 3M':{type:'sm',sub:{'Membaca':[['Group 1',1],['Group 2',3],['Group 3',6],['Group 4',6],['Group 5',6],['Group 6',5]],'Menulis':[['',6]],'Mengira':[['Group 1',1],['Group 2',6]],'Reading':[['Group 1',4],['Group 2',6]]}},
+'Prasekolah / 3M':{type:'sm',sub:{'Membaca':[['Group 1',1],['Group 2',3],['Group 3',6],['Group 4',6],['Group 5',6],['Group 6',5]],'Menulis':[['',6]],'Mengira':[['Group 1',1],['Group 2',6]],'Reading':[['Group 1',4,NEW],['Group 2',6]]}},
 'Tahun 1':{type:'sr',sub:{[BM]:[['',6]],[BI]:[['',3]],[MT]:[['',3]],[SC]:[['',6]]}},
 'Tahun 2':{type:'sr',sub:{[BM]:[['',6]],[BI]:[['',3]],[MT]:[['',3]],[SC]:[['',6]]}},
-'Tahun 3':{type:'sr',sub:{[BM]:[['',1]],[BI]:[['',2]],[MT]:[['Group 1',2],['Group 2',2]],[SC]:[['',1]]}},
-'Tahun 4':{type:'sr',sub:{[BM]:[['Group 1',1],['Group 2',4]],[BI]:[['Group 1',2],['Group 2',2]],[MT]:[['Group 1',2],['Group 2',2]],[SC]:[['Group 1',1],['Group 2',4]]}},
+'Tahun 3':{type:'sr',sub:{[BM]:[['Group 1',1]],[BI]:[['Group 1',2]],[MT]:[['Group 1',2],['Group 2',2,NEW]],[SC]:[['Group 1',1]]}},
+'Tahun 4':{type:'sr',sub:{[BM]:[['Group 1',1],['Group 2',4,NEW]],[BI]:[['Group 1',2],['Group 2',2,NEW]],[MT]:[['Group 1',2],['Group 2',2,NEW]],[SC]:[['Group 1',1],['Group 2',4,NEW]]}},
 'Tahun 5':{type:'sr',sub:{[BM]:[['',3]],[BI]:[['',4]],[MT]:[['',4]],[SC]:[['',3]]}},
 'Tahun 6':{type:'sr',sub:{[BM]:[['Group 1',3],['Group 2',5]],[BI]:[['',4]],[MT]:[['',4]],[SC]:[['Group 1',3],['Group 2',5]]}},
 'Tingkatan 1':{type:'sm',sub:{[BM]:[['',6]],[BI]:[['',5]],[MT]:[['',5]],[SC]:[['',6]],[SJ]:[['',6]]}},
@@ -133,7 +141,10 @@ const LEVELS={
 'UPKK':{type:'sr',sub:{'Akidah':[['',6]],'Bahasa Arab':[['',6]],'Ibadah':[['',6]],'Sirah':[['',6]]}}};
 const EXTRA=['Jawi','UPKK','Prasekolah / 3M'];
 const NAMES={sr:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE','ELITE PLUS','PREMIUM','PREMIUM PLUS','PLATINUM'],sm:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE']};
-const DEF={sr:[69,129,179,229,269,309,339,369,389],sm:[79,149,209,259,299],mix:{'1+1':148,'1+2':218,'2+1':208,'3+1':288},reg:60,promo:10,book:15,
+const DEF={ht:{4:259,6:369,8:479},km:{a:5,b:10},
+daftarHT:'Balas mesej ini untuk sahkan pakej, subjek, hari dan masa kelas,\natau WhatsApp 018-385 4353.',
+bayarHT:'1. Dalam talian (FPX / DuitNow QR) dalam app Kota Ilmu, di bahagian Invois, selepas invois dikeluarkan:\nhttps://kotailmu.pages.dev\n2. Atau tunai di kaunter Pusat Tuisyen Kota Ilmu.',
+sr:[69,129,179,229,269,309,339,369,389],sm:[79,149,209,259,299],mix:{'1+1':148,'1+2':218,'2+1':208,'3+1':288},reg:60,promo:10,book:15,
 daftar:'Daftar di: https://kotailmu.pages.dev/register\n(tekan "Daftar pelajar baharu", kemudian "Daftar terus")',
 bayar:'1. Dalam talian (FPX / DuitNow QR) melalui app Kota Ilmu di pautan di atas, atau\n2. Tunai di kaunter Pusat Tuisyen Kota Ilmu.',
 setuju:'Ini kiraan sahaja. Jika tuan/puan setuju, sila balas SETUJU.\nSelepas itu kami kemas kini subjek dalam app Kota Ilmu dan invois akan dikeluarkan.\nInvois boleh dilihat dan dibayar dalam app, di bahagian Invois:\nhttps://kotailmu.pages.dev',
@@ -149,9 +160,9 @@ const nextSession=d=>SESSIONS.find(s=>s[1]>d);
 function classDates(day,from,to){const r=[];for(let d=from;d<=to;d=next(d))if(utc(d).getUTCDay()===day&&!closed(d))r.push(d);return r}
 // Ke bawah ke 0/25/50/75 sen
 const roundFee=c=>Math.floor(Math.round(c*100)/2500)*25;
-function prorate(cents,day,start,ses){
-  const all=classDates(day,ses[1],ses[2]),left=all.filter(d=>d>=start);
-  const full=start<=ses[1]||!all.length;
+function prorate(cents,day,start,ses,opens=''){
+  const all=classDates(day,ses[1],ses[2]),left=all.filter(d=>d>=start&&d>=opens);
+  const full=(start<=ses[1]&&opens<=ses[1])||!all.length;
   return{total:all.length,left:full?all.length:left.length,first:left[0],fee:full?cents:roundFee(cents*left.length/all.length)};
 }
 const shareOut=(total,n)=>{const b=Math.floor(total/n),x=total-b*n;return Array.from({length:n},(_,i)=>b+(i<x?1:0))};
@@ -180,7 +191,7 @@ function classChange(kept,drops,adds,date,ses){
   for(const d of [s0,date]){const on=all.filter(c=>(!c.from||c.from<=d)&&(!c.to||c.to>=d));if(on.length>top.length)top=on}
   const share=top.length?packTotal(top)/top.length:0,base=Math.floor(share),odd=top.length?packTotal(top)-base*top.length:0;
   const rows=all.map((c,i)=>{
-    const full=base+(i<odd?1:0),dates=classDates(c.day,s0,s1),n=dates.filter(d=>(!c.from||d>=c.from)&&(!c.to||d<=c.to)).length;
+    const full=base+(i<odd?1:0),dates=classDates(c.day,s0,s1),n=dates.filter(d=>(!c.from||d>=c.from)&&(!c.to||d<=c.to)&&(!c.add||!c.opens||d>=c.opens)).length;
     return{...c,full,total:dates.length,left:n,fee:(c.from||c.to)&&dates.length?roundFee(full*n/dates.length):full};
   });
   return{rows,sum:rows.reduce((s,x)=>s+x.fee,0),pack:packName(top)};
@@ -195,19 +206,19 @@ let cfg=clone(DEF);
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
-const fresh=()=>({nama:'',level:'',sel:{},add:{},drop:{},paid:true,due:null,mula:today(),regOn:true,bookOn:true,bookN:null});
-let mode='reg',all={reg:fresh(),chg:fresh()},st=all.reg;
+const fresh=()=>({nama:'',level:'',sel:{},add:{},drop:{},paid:true,due:null,mula:today(),regOn:true,bookOn:true,bookN:null,kind:'ht',hours:4,km:'0',visits:null,other:''});
+let mode='reg',all={reg:fresh(),chg:fresh(),ht:fresh()},st=all.reg;
 const MONTHS=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const longDate=s=>{const d=utc(s);return DAYS[d.getUTCDay()]+', '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear()};
 const shortDate=s=>{const d=utc(s);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)};
 const keyOf=(l,s)=>l+'|'+s;
 
-function picked(sel=st.sel){const r=[];for(const l of [st.level,...EXTRA.filter(e=>e!==st.level)])if(LEVELS[l])for(const [s,cl] of Object.entries(LEVELS[l].sub)){const k=keyOf(l,s);if(k in sel){const c=cl[sel[k]]||cl[0];r.push({k,level:l,name:s,type:LEVELS[l].type,classes:cl,group:c[0],day:c[1]})}}const o=Object.keys(sel);return r.sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k))}
+function picked(sel=st.sel){const r=[];for(const l of [st.level,...EXTRA.filter(e=>e!==st.level)])if(LEVELS[l])for(const [s,cl] of Object.entries(LEVELS[l].sub)){const k=keyOf(l,s);if(k in sel){const c=cl[sel[k]]||cl[0];r.push({k,level:l,name:s,type:LEVELS[l].type,classes:cl,group:c[0],day:c[1],opens:c[2]})}}const o=Object.keys(sel);return r.sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k))}
 function packName(items){const n=t=>items.filter(i=>i.type===t).length,sr=n('sr'),sm=n('sm'),f=(t,c)=>NAMES[t][c-1]||c+' subjek';
   return sr&&sm?(cfg.mix[sr+'+'+sm]!=null?'CAMPURAN':f('sr',sr)+' + '+f('sm',sm)):sr?f('sr',sr):sm?f('sm',sm):''}
 function compute(){
   const items=picked(),ses=st.mula?sessionFor(st.mula):null,shares=items.length?fullShares(items):[];
-  items.forEach((x,i)=>{x.full=shares[i];if(ses)Object.assign(x,prorate(x.full,x.day,st.mula,ses));else x.fee=0});
+  items.forEach((x,i)=>{x.full=shares[i];if(ses)Object.assign(x,prorate(x.full,x.day,st.mula,ses,x.opens));else x.fee=0});
   const add=k=>items.reduce((s,x)=>s+x[k],0);
   const monthly=add('full'),first=add('fee'),reg=st.regOn?Math.round(cfg.reg*100):0,disc=Math.round(reg*cfg.promo/100);
   const bookN=st.bookN??items.length,books=st.bookOn?Math.round(bookN*cfg.book*100):0;
@@ -254,6 +265,30 @@ function messageChg(r){
   const step=(!r.after.length?cfg.henti:r.total>0?cfg.setuju:cfg.kredit).trim();
   if(step)L.push('','*Langkah seterusnya*',step);
   L.push('','Terima kasih.');
+  return L.join('\n');
+}
+// ===== Personal class / home tuition: ikut pakej jam, tiada prorata =====
+const HTNAME={4:'SMART',6:'ADVANCE',8:'ELITE'},KM={0:'Bawah 5 km',a:'5 hingga 10 km',b:'Lebih 10 km'};
+function computeHT(){
+  const subs=[...picked().map(label),...st.other.split(',').map(s=>s.trim()).filter(Boolean)],home=st.kind==='ht';
+  const pack=Math.round(cfg.ht[st.hours]*100),visits=st.visits??st.hours,rate=home&&st.km!=='0'?Math.round(cfg.km[st.km]*100):0,mile=rate*visits;
+  const reg=st.regOn?Math.round(cfg.reg*100):0,disc=Math.round(reg*cfg.promo/100),bookN=st.bookN??subs.length,books=st.bookOn?Math.round(bookN*cfg.book*100):0;
+  return{subs,home,pack,visits,rate,mile,reg,disc,bookN,books,monthly:pack+mile,total:pack+mile+reg-disc+books,ok:!!(st.level&&subs.length&&st.mula),kind:home?'Home tuition':'Personal class'};
+}
+function messageHT(r){
+  if(!st.level)return 'Pilih tahun, pakej dan subjek. Mesej akan siap di sini.';
+  if(!r.subs.length)return 'Pilih atau tulis sekurang-kurangnya satu subjek.';
+  if(!st.mula)return 'Pilih tarikh mula.';
+  const L=['Assalamualaikum dan salam sejahtera tuan/puan,','','Terima kasih kerana memilih *Pusat Tuisyen Kota Ilmu*. Berikut ialah butiran yuran '+r.kind.toLowerCase()+':',''];
+  if(st.nama.trim())L.push('Nama pelajar: '+st.nama.trim());
+  L.push('Kelas: '+st.level,'Pakej: '+r.kind+' '+HTNAME[st.hours]+' ('+st.hours+' jam sebulan)','Subjek: '+r.subs.join(', '),'Tarikh mula: '+longDate(st.mula),'','*Yuran pertama*','Yuran pakej sebulan: '+rm(r.pack));
+  if(r.mile)L.push('Mileage '+KM[st.km].toLowerCase()+' ('+r.visits+' kelas x '+rm(r.rate)+'): '+rm(r.mile));
+  if(r.reg){L.push('Yuran pendaftaran: '+rm(r.reg));if(r.disc)L.push('Promo pendaftaran '+cfg.promo+'%: '+rm(-r.disc))}
+  if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
+  L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*','','Yuran bulan seterusnya: '+rm(r.monthly)+' sebulan'+(r.mile?' (termasuk mileage)':''));
+  if(cfg.daftarHT.trim())L.push('','*Cara daftar*',cfg.daftarHT.trim());
+  if(cfg.bayarHT.trim())L.push('','*Cara bayar*',cfg.bayarHT.trim());
+  L.push('','Jika ada pertanyaan, sila balas mesej ini. Terima kasih.');
   return L.join('\n');
 }
 function message(r){
@@ -305,7 +340,17 @@ function finish(r,m,head,sub,lines,tot,amount){
   $('msg').value=m;link();
   for(const b of ['copy','copy2'])$(b).disabled=!r.ok;$('wa').style.display=r.ok?'':'none';
 }
-function update(){mode==='chg'?updateChg():updateReg()}
+function update(){mode==='ht'?updateHT():mode==='chg'?updateChg():updateReg()}
+function updateHT(){
+  const r=computeHT(),on=(q,f)=>{for(const b of document.querySelectorAll(q))b.setAttribute('aria-pressed',f(b))};
+  $('htPacks').innerHTML=Object.keys(HTNAME).map(h=>`<button type="button" data-hours="${h}" aria-pressed="${+h===st.hours}">${HTNAME[h]}, ${h} jam, RM${cfg.ht[h]}</button>`).join('');
+  on('[data-kind]',b=>b.dataset.kind===st.kind);on('[data-km]',b=>b.dataset.km===st.km);
+  $('mile').hidden=!r.home;if(document.activeElement!==$('visits'))$('visits').value=r.visits;
+  $('subs').innerHTML='';$('warn').innerHTML=st.mula?'':'<div class="warn">Pilih tarikh.</div>';
+  finish({...r,ses:null},messageHT(r),r.kind+' '+HTNAME[st.hours],rm(r.monthly)+' sebulan',
+    ln(`Yuran pakej, ${st.hours} jam`,r.pack)+(r.mile?ln(`Mileage (${r.visits} kelas x RM${cfg.km[st.km]})`,r.mile):'')+(st.regOn?ln('Yuran pendaftaran',r.reg)+(r.disc?ln('Promo '+cfg.promo+'%',-r.disc):''):'')+(st.bookOn?ln(`Yuran buku (${r.bookN})`,r.books):''),'Jumlah perlu dibayar',r.total);
+  setText('ses','Yuran penuh ikut pakej. Tiada prorata.');
+}
 function updateReg(){
   const r=compute(),zero=r.items.filter(x=>r.ses&&!x.left),nx=st.mula&&nextSession(st.mula);
   $('warn').innerHTML=!r.ses?badDate():zero.length?`<div class="warn">Tiada kelas berbaki dalam sesi ${esc(r.ses[0])} untuk ${esc(zero.map(x=>x.name).join(', '))}.${nx?`<button type="button" data-next="${nx[1]}">Mula sesi ${esc(nx[0])}</button>`:''}</div>`:'';
@@ -332,7 +377,7 @@ function updateChg(){
 const link=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)};
 function fill(){
   $('nama').value=st.nama;$('level').value=st.level;$('mula').value=st.mula;$('regOn').checked=st.regOn;$('bookOn').checked=st.bookOn;
-  for(const k of ['reg','promo','book','daftar','bayar','setuju','kredit','henti'])$(k).value=cfg[k];
+  for(const k of ['reg','promo','book','daftar','bayar','setuju','kredit','henti','daftarHT','bayarHT'])$(k).value=cfg[k];
   const c=mode==='chg';document.body.dataset.mode=mode;
   for(const b of document.querySelectorAll('[data-mode]'))if(b!==document.body)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   setText('hSub',c?'Subjek sekarang':'Subjek');setText('hDate',c?'Tarikh':'Tarikh mula');setText('lDate','Kelas pertama pelajar');
@@ -341,6 +386,8 @@ function fill(){
   $('pSR').innerHTML=cfg.sr.map((v,i)=>box('sr-'+i,v,(i+1)+' subjek')).join('');
   $('pSM').innerHTML=cfg.sm.map((v,i)=>box('sm-'+i,v,(i+1)+' subjek')).join('');
   $('pMX').innerHTML=Object.entries(cfg.mix).map(([k,v])=>box('mix-'+k,v,k.replace('+',' + '))).join('');
+  $('pHT').innerHTML=Object.entries(cfg.ht).map(([k,v])=>box('ht-'+k,v,k+' jam')).join('')+box('km-a',cfg.km.a,'5 hingga 10 km')+box('km-b',cfg.km.b,'Lebih 10 km');
+  $('other').value=st.other;
   drawChips();update();
 }
 $('level').innerHTML='<option value="">Pilih</option>'+Object.keys(LEVELS).map(l=>`<option>${esc(l)}</option>`).join('');
@@ -351,13 +398,15 @@ document.addEventListener('input',e=>{
   const t=e.target,i=t.id;
   if(i==='msg'){link();return}
   if(i==='level'){st.level=t.value;st.sel={};st.add={};st.drop={};st.bookN=st.due=null;drawChips()}
+  else if(i==='visits')st.visits=t.value===''?null:Math.floor(num(t.value));
+  else if(i==='other'){st.other=t.value;st.bookN=null}
   else if(i==='nama'||i==='mula')st[i]=t.value;
   else if(i==='regOn'||i==='bookOn')st[i]=t.checked;
   else if(i==='due')st.due=t.value===''?null:num(t.value);
   else if(i==='bookN')st.bookN=t.value===''?null:Math.floor(num(t.value));
   else if(i==='reg'||i==='book'){cfg[i]=num(t.value);save()}
   else if(i==='promo'){cfg.promo=Math.min(100,num(t.value));save()}
-  else if(i==='daftar'||i==='bayar'||i==='setuju'||i==='kredit'||i==='henti'){cfg[i]=t.value;save()}
+  else if(i==='daftar'||i==='bayar'||i==='setuju'||i==='kredit'||i==='henti'||i==='daftarHT'||i==='bayarHT'){cfg[i]=t.value;save()}
   else if(t.dataset.p){const [g,k]=t.dataset.p.split('-');cfg[g][k]=num(t.value);save()}
   else if(t.dataset.c)st[t.dataset.set][t.dataset.c]=+t.value;
   else return;
@@ -373,6 +422,9 @@ document.addEventListener('click',e=>{
     drawChips();document.querySelector(`[data-set=${set}][data-k="${CSS.escape(k)}"]`)?.focus();update();
   }
   else if(b.dataset.mode){mode=b.dataset.mode;st=all[mode];fill()}
+  else if(b.dataset.kind){st.kind=b.dataset.kind;update()}
+  else if(b.dataset.km){st.km=b.dataset.km;update()}
+  else if(b.dataset.hours){const h=b.dataset.hours;st.hours=+h;st.visits=null;update();document.querySelector(`[data-hours="${h}"]`).focus()}
   else if(b.dataset.paid){st.paid=b.dataset.paid==='1';update()}
   else if(b.dataset.next){st.mula=b.dataset.next;$('mula').value=st.mula;update()}
   else if(b.id==='reset'){st=all[mode]=fresh();fill();$('more').open=$('more2').open=false;scrollTo(0,0)}
@@ -383,7 +435,7 @@ document.addEventListener('click',e=>{
     if(navigator.clipboard)navigator.clipboard.writeText($('msg').value).then(()=>say('Sudah disalin'),old);else old();
   }
 });
-const start=d=>{if(d&&d.all){all={reg:Object.assign(fresh(),d.all.reg),chg:Object.assign(fresh(),d.all.chg)};mode=d.mode==='chg'?'chg':'reg';st=all[mode]}fill()};
+const start=d=>{if(d&&d.all){all={reg:Object.assign(fresh(),d.all.reg),chg:Object.assign(fresh(),d.all.chg),ht:Object.assign(fresh(),d.all.ht)};mode=all[d.mode]?d.mode:'reg';st=all[mode]}fill()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({all,mode}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
