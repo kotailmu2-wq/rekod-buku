@@ -140,7 +140,7 @@ const LEVELS={
 'Jawi':{type:'sr',sub:{'Jawi':[['Level 1',5],['Level 2',5]]}},
 'UPKK':{type:'sr',sub:{'Akidah':[['',6]],'Bahasa Arab':[['',6]],'Ibadah':[['',6]],'Sirah':[['',6]]}}};
 const EXTRA=['Jawi','UPKK','Prasekolah / 3M'];
-const NAMES={sr:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE','ELITE PLUS','PREMIUM','PREMIUM PLUS','PLATINUM'],sm:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE']};
+const NAMES={sr:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE','ELITE PLUS','PREMIUM','PREMIUM PLUS','PLATINUM'],sm:['BASIC','SMART','SMART PLUS','ADVANCE','ELITE'],pra:['BASIC','SMART','ADVANCE','ELITE']}; // pra: ikut poster Prasekolah
 const DEF={ht:{4:259,6:369,8:479},km:{a:5,b:10},
 daftarHT:'Balas mesej ini untuk sahkan pakej, subjek, hari dan masa kelas,\natau WhatsApp 018-385 4353.',
 bayarHT:'1. Dalam talian (FPX / DuitNow QR) dalam app Kota Ilmu, di bahagian Invois, selepas invois dikeluarkan:\nhttps://kotailmu.pages.dev\n2. Atau tunai di kaunter Pusat Tuisyen Kota Ilmu.',
@@ -214,8 +214,8 @@ const shortDate=s=>{const d=utc(s);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)
 const keyOf=(l,s)=>l+'|'+s;
 
 function picked(sel=st.sel){const r=[];for(const l of [st.level,...EXTRA.filter(e=>e!==st.level)])if(LEVELS[l])for(const [s,cl] of Object.entries(LEVELS[l].sub)){const k=keyOf(l,s);if(k in sel){const c=cl[sel[k]]||cl[0];r.push({k,level:l,name:s,type:LEVELS[l].type,classes:cl,group:c[0],day:c[1],opens:c[2]})}}const o=Object.keys(sel);return r.sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k))}
-function packName(items){const n=t=>items.filter(i=>i.type===t).length,sr=n('sr'),sm=n('sm'),f=(t,c)=>NAMES[t][c-1]||c+' subjek';
-  return sr&&sm?(cfg.mix[sr+'+'+sm]!=null?'CAMPURAN':f('sr',sr)+' + '+f('sm',sm)):sr?f('sr',sr):sm?f('sm',sm):''}
+function packName(items){const n=t=>items.filter(i=>i.type===t).length,sr=n('sr'),sm=n('sm'),f=(t,c)=>NAMES[t][c-1]||c+' subjek',smn=items.every(i=>i.type==='sr'||i.level==='Prasekolah / 3M')?'pra':'sm';
+  return sr&&sm?(cfg.mix[sr+'+'+sm]!=null?'CAMPURAN':f('sr',sr)+' + '+f(smn,sm)):sr?f('sr',sr):sm?f(smn,sm):''}
 function compute(){
   const items=picked(),ses=st.mula?sessionFor(st.mula):null,shares=items.length?fullShares(items):[];
   items.forEach((x,i)=>{x.full=shares[i];if(ses)Object.assign(x,prorate(x.full,x.day,st.mula,ses,x.opens));else x.fee=0});
