@@ -255,18 +255,18 @@ function messageChg(r){
   if(!r.ses)return 'Tarikh ini tidak boleh dipakai. Pilih tarikh lain.';
   if(r.empty.length)return 'Subjek baharu tiada kelas berbaki dalam sesi ini. Tambah mulai sesi berikutnya.';
   const what=r.adds.length&&r.drops.length?'pertukaran subjek':r.adds.length?'penambahan subjek':'drop subjek',L=[];
-  L.push('Assalamualaikum dan salam sejahtera tuan/puan,','','Berikut ialah kiraan yuran untuk '+what+' di *Pusat Tuisyen Kota Ilmu*:','');
-  if(st.nama.trim())L.push('Nama pelajar: '+st.nama.trim());
-  L.push('Kelas: '+st.level,(r.adds.length?'Tarikh mula: ':'Hari terakhir kelas: ')+longDate(st.mula));
+  L.push('*KIRAAN YURAN: '+what.toUpperCase()+'*','Pusat Tuisyen Kota Ilmu','');
+  if(st.nama.trim())L.push('- Nama pelajar: '+st.nama.trim());
+  L.push('- Kelas: '+st.level,(r.adds.length?'- Tarikh mula: ':'- Hari terakhir kelas: ')+longDate(st.mula));
   if(r.adds.length)L.push('','*Subjek ditambah*',...r.adds.map(line));
   if(r.drops.length)L.push('','*Subjek didrop*',...r.drops.map(line));
-  L.push('','*Yuran bulanan*','Sekarang: '+packLine(r.oldPack,r.before.length)+' '+rm(r.oldM),r.after.length?'Baharu: '+packLine(r.pack,r.after.length)+' '+rm(r.newM):'Baharu: tiada subjek');
+  L.push('','*Yuran bulanan*','- Sekarang: '+packLine(r.oldPack,r.before.length)+' '+rm(r.oldM),r.after.length?'- Baharu: '+packLine(r.pack,r.after.length)+' '+rm(r.newM):'- Baharu: tiada subjek');
   L.push('','*Kiraan '+r.ses[0]+'*');
-  if(!st.paid)L.push('Yuran belum dibayar: '+rm(r.due));
-  if(r.delta>0)L.push('Tambahan yuran (ikut baki kelas): '+rm(r.delta));
-  if(r.cut<0)L.push('Tolak lebihan yuran (ikut baki kelas): '+rm(r.cut));
-  if(!r.delta)L.push('Tiada perubahan yuran bulan ini');
-  if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
+  if(!st.paid)L.push('- Yuran belum dibayar: '+rm(r.due));
+  if(r.delta>0)L.push('- Tambahan yuran (ikut baki kelas): '+rm(r.delta));
+  if(r.cut<0)L.push('- Tolak lebihan yuran (ikut baki kelas): '+rm(r.cut));
+  if(!r.delta)L.push('- Tiada perubahan yuran bulan ini');
+  if(r.books)L.push('- Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
   if(r.total>0)L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*');
   if(r.credit)L.push(...(r.after.length?['*KREDIT BULAN DEPAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas, ditolak daripada invois bulan depan)']:['*JUMLAH DIPULANGKAN: '+rm(r.credit)+'*','(lebihan yuran ikut baki kelas)']));
   if(!r.total&&!r.credit)L.push('*TIADA BAYARAN TAMBAHAN*');
@@ -291,12 +291,12 @@ function messageHT(r){
   if(!st.level)return 'Pilih tahun, pakej dan subjek. Mesej akan siap di sini.';
   if(!r.subs.length)return 'Pilih atau tulis sekurang-kurangnya satu subjek.';
   if(!st.mula)return 'Pilih tarikh mula.';
-  const L=['Assalamualaikum dan salam sejahtera tuan/puan,','','Terima kasih kerana memilih *Pusat Tuisyen Kota Ilmu*. Berikut ialah butiran yuran '+r.kind.toLowerCase()+':',''];
-  if(st.nama.trim())L.push('Nama pelajar: '+st.nama.trim());
-  L.push('Kelas: '+st.level,'Pakej: '+r.kind+' '+HTNAME[st.hours]+' ('+st.hours+' jam sebulan)','Subjek: '+r.subs.join(', '),'Tarikh mula: '+longDate(st.mula),'','*Yuran pertama*','Yuran pakej sebulan: '+rm(r.pack));
-  if(r.mile)L.push('Mileage '+KM[st.km].toLowerCase()+' ('+r.visits+' kelas x '+rm(r.rate)+'): '+rm(r.mile));
-  if(r.reg){L.push('Yuran pendaftaran: '+rm(r.reg));if(r.disc)L.push('Promo pendaftaran '+cfg.promo+'%: '+rm(-r.disc))}
-  if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
+  const L=['*BUTIRAN YURAN '+r.kind.toUpperCase()+'*','Pusat Tuisyen Kota Ilmu',''];
+  if(st.nama.trim())L.push('- Nama pelajar: '+st.nama.trim());
+  L.push('- Kelas: '+st.level,'- Pakej: '+r.kind+' '+HTNAME[st.hours]+' ('+st.hours+' jam sebulan)','- Subjek: '+r.subs.join(', '),'- Tarikh mula: '+longDate(st.mula),'','*Yuran pertama*','- Yuran pakej sebulan: '+rm(r.pack));
+  if(r.mile)L.push('- Mileage '+KM[st.km].toLowerCase()+' ('+r.visits+' kelas x '+rm(r.rate)+'): '+rm(r.mile));
+  if(r.reg){L.push('- Yuran pendaftaran: '+rm(r.reg));if(r.disc)L.push('- Promo pendaftaran '+cfg.promo+'%: '+rm(-r.disc))}
+  if(r.books)L.push('- Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
   L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*','','Yuran bulan seterusnya: '+rm(r.monthly)+' sebulan'+(r.mile?' (termasuk mileage)':''));
   if(cfg.daftarHT.trim())L.push('','*Cara daftar*',cfg.daftarHT.trim());
   if(cfg.bayarHT.trim())L.push('','*Cara bayar*',cfg.bayarHT.trim());
@@ -309,14 +309,13 @@ function message(r){
   if(!r.ses)return 'Tarikh mula tidak boleh dipakai. Pilih tarikh lain.';
   if(!r.first)return 'Tiada kelas berbaki dalam sesi ini. Pilih tarikh mula sesi seterusnya.';
   const L=[],pro=r.first<r.monthly;
-  L.push('Assalamualaikum dan salam sejahtera tuan/puan,','','Terima kasih kerana memilih *Pusat Tuisyen Kota Ilmu*. Berikut ialah butiran yuran:','');
-  if(st.nama.trim())L.push('Nama pelajar: '+st.nama.trim());
-  L.push('Kelas: '+st.level,'Pakej: '+packLine(r.pack,r.items.length),'Tarikh mula: '+longDate(st.mula),'','*Subjek*');
+  L.push('*BUTIRAN YURAN*','Pusat Tuisyen Kota Ilmu','');
+  if(st.nama.trim())L.push('- Nama pelajar: '+st.nama.trim());
+  L.push('- Kelas: '+st.level,'- Pakej: '+packLine(r.pack,r.items.length),'- Tarikh mula: '+longDate(st.mula),'','*Subjek*');
   r.items.forEach(x=>L.push('- '+label(x)+(x.group?' '+x.group:'')+' ('+DAYS[x.day]+')'));
-  L.push('','*Yuran pertama*','Yuran bulanan '+r.ses[0]+': '+rm(r.first));
-  if(pro)L.push('(dikira ikut baki kelas; yuran penuh '+rm(r.monthly)+')');
-  if(r.reg){L.push('Yuran pendaftaran: '+rm(r.reg));if(r.disc)L.push('Promo pendaftaran '+cfg.promo+'%: '+rm(-r.disc))}
-  if(r.books)L.push('Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
+  L.push('','*Yuran pertama*','- Yuran bulanan '+r.ses[0]+': '+rm(r.first)+(pro?' (ikut baki kelas; yuran penuh '+rm(r.monthly)+')':''));
+  if(r.reg){L.push('- Yuran pendaftaran: '+rm(r.reg));if(r.disc)L.push('- Promo pendaftaran '+cfg.promo+'%: '+rm(-r.disc))}
+  if(r.books)L.push('- Yuran buku ('+r.bookN+' x '+rm(Math.round(cfg.book*100))+'): '+rm(r.books));
   L.push('*JUMLAH PERLU DIBAYAR: '+rm(r.total)+'*','','Yuran bulan seterusnya: '+rm(r.monthly)+' sebulan');
   if(cfg.daftar.trim())L.push('','*Cara daftar*',cfg.daftar.trim());
   if(cfg.bayar.trim())L.push('','*Cara bayar*',cfg.bayar.trim());
